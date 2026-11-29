@@ -12,9 +12,9 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  * The only hosts an official or press entry may link to. Add an outlet here only after checking it is
  * reputable press; the tests fail for any other host, so a mislabeled entry cannot slip through.
  */
-export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de"] as const;
+export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com"] as const;
 
-export const STATUS_REVIEWED = "2026-11-27";
+export const STATUS_REVIEWED = "2026-11-29";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,31 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-11-28-takedowns-and-leak-doubts",
+    date: "2026-11-28",
+    track: "community",
+    text: "The BBC reports that groups are working on an unofficial PC version and that Take-Two has sent takedown notices to public projects. It says neither Rockstar nor Take-Two has confirmed the leaked files are real, and that claims of progress come from social media posts and fan-run trackers. It adds that Take-Two's chief executive reportedly told investors the company is focused on strengthening its technical defenses and its legal action, and that no official PC version has been announced.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "BBC News",
+      href: "https://www.bbc.com/news/articles/c64gn8pe5eeqo",
+    },
+    short: "BBC (Nov 28)",
+  },
+  {
+    id: "community-2026-11-28-linux-experimental",
+    date: "2026-11-28",
+    track: "community",
+    text: "An unofficial project for recent AMD graphics cards now offers an experimental way to run the game on Linux through Proton, and a hardware news site repeated the claim. The same report says the build is still far from playable, with freezes in long sessions and ray tracing switched off. This is the project's own claim, with no independent Linux test.",
+    kind: "community",
+    confidence: "unverified",
+    linux: true,
+    source: { name: "Community notes" },
+    short: "Community notes (Nov 28)",
+  },
   {
     id: "press-2026-11-27-scenes-above-30fps",
     date: "2026-11-27",
@@ -263,7 +288,7 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     state: "Experimental, unverified",
     tone: "unverified",
     summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that the largest effort was hit by a Take-Two takedown notice. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
-    evidence: ["press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-24-linux"],
+    evidence: ["press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
