@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com"] as const;
 
-export const STATUS_REVIEWED = "2026-11-29";
+export const STATUS_REVIEWED = "2026-11-30";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,20 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-11-30-endgame-talk",
+    date: "2026-11-30",
+    track: "community",
+    text: "Press reports that several unofficial PC efforts are now at least partly playable, according to a community tracker, and that a new build released over the weekend is being called the best yet, though it only runs on AMD graphics cards for now. A moderator of one fan community says they are \"entering the endgame\". The outlet warns that quoted frame rates often cover only certain sections and come from high-end PCs. None of this is verified. It adds that the new build is not complete yet, that developers are moving to privacy-focused chat services after Take-Two's takedowns, and that a fully playable game has not appeared.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "Decrypt",
+      href: "https://decrypt.co/384250/were-entering-endgame-gta-6-pc-ports-are-nearly-playable",
+    },
+    short: "Decrypt (Nov 30)",
+  },
   {
     id: "press-2026-11-28-takedowns-and-leak-doubts",
     date: "2026-11-28",
@@ -288,7 +302,7 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     state: "Experimental, unverified",
     tone: "unverified",
     summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that the largest effort was hit by a Take-Two takedown notice. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
-    evidence: ["press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    evidence: ["press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
