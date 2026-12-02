@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com"] as const;
 
-export const STATUS_REVIEWED = "2026-11-30";
+export const STATUS_REVIEWED = "2026-12-02";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,20 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-02-second-takedown-wave",
+    date: "2026-12-02",
+    track: "community",
+    text: "Press reports a second, larger round of copyright takedown notices from Take-Two, about 7,800 code projects across 11 notices, more than double the first round. It says one of the first efforts to boot the leaked console build, along with its network of about 2,700 copies, was disabled, as were several smaller efforts. The hosting platform reportedly found too little to support Take-Two's claim about circumventing protections, but disabled the projects on other copyright grounds. Some efforts are still online, and the report expects the dispute to continue until an official PC version exists.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "TweakTown",
+      href: "https://www.tweaktown.com/news/115044/take-two-is-playing-whack-a-mole-with-gta-6-pc-ports-and-it-just-swung-its-biggest-hammer-yet/index.html",
+    },
+    short: "TweakTown (Dec 2)",
+  },
   {
     id: "press-2026-11-30-endgame-talk",
     date: "2026-11-30",
@@ -77,7 +91,7 @@ export const EVIDENCE: readonly Evidence[] = [
     id: "community-2026-11-28-linux-experimental",
     date: "2026-11-28",
     track: "community",
-    text: "An unofficial project for recent AMD graphics cards now offers an experimental way to run the game on Linux through Proton, and a hardware news site repeated the claim. The same report says the build is still far from playable, with freezes in long sessions and ray tracing switched off. This is the project's own claim, with no independent Linux test.",
+    text: "An unofficial project for recent AMD graphics cards now offers an experimental way to run the game on Linux through Proton, and a hardware news site repeated the claim. The same report says the build is still far from playable, with freezes in long sessions and ray tracing switched off. This is the project's own claim, with no independent Linux test, and the project may no longer be available after the takedowns.",
     kind: "community",
     confidence: "unverified",
     linux: true,
@@ -228,7 +242,7 @@ export const EVIDENCE: readonly Evidence[] = [
     id: "community-2026-11-24-linux",
     date: "2026-11-24",
     track: "community",
-    text: "At least one unofficial project says it runs on Linux through Proton, and now says it reaches the game's story intro on a stock Proton build, though not playable and with a recorded run that crashed after about ten minutes. Others describe Wine-style translation layers. These are the projects' own claims, with no independent test and no playable run.",
+    text: "At least one unofficial project says it runs on Linux through Proton, and now says it reaches the game's story intro on a stock Proton build, though not playable and with a recorded run that crashed after about ten minutes. Others describe Wine-style translation layers. These are the projects' own claims, with no independent test and no playable run, and some of them may no longer be available after the takedowns.",
     kind: "community",
     confidence: "unverified",
     linux: true,
@@ -301,8 +315,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Unofficial community projects",
     state: "Experimental, unverified",
     tone: "unverified",
-    summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that the largest effort was hit by a Take-Two takedown notice. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
-    evidence: ["press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that Take-Two has since had thousands of code projects removed in two rounds, including several leading efforts, though some remain online. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
+    evidence: ["press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
