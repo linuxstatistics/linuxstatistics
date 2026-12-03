@@ -1,6 +1,6 @@
 ---
-title: "GTA VI on PC and Linux: what's confirmed and what's only reported"
-description: "GTA VI has no PC version yet. How we separate what Rockstar confirmed from what the press reported and what projects only claim, and what Linux players can do now."
+title: "GTA 6 (GTA VI) on PC and Linux: what's confirmed vs only reported"
+description: "GTA 6 has no PC version yet. What Rockstar confirmed, what the press reported and what projects only claim, and what Linux players can do now."
 published: 2026-11-24
 topic: gaming
 type: analysis
