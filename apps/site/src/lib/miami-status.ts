@@ -12,7 +12,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  * The only hosts an official or press entry may link to. Add an outlet here only after checking it is
  * reputable press; the tests fail for any other host, so a mislabeled entry cannot slip through.
  */
-export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com"] as const;
+export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
 export const STATUS_REVIEWED = "2026-12-02";
 
@@ -45,6 +45,20 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-02-commercial-release-wording",
+    date: "2026-12-02",
+    track: "official",
+    text: "Press reports that Take-Two's latest batch of copyright notices against unofficial PC efforts says outside parties are working to turn leaked console builds into an unauthorized PC version ahead of Take-Two's own commercial release. The outlet reads this as the first time a PC release has been acknowledged in official paperwork. It is wording in a legal filing, though: no date or store is given, and Rockstar has not announced a PC version. The outlet says it has asked Rockstar for comment.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "GamesRadar+",
+      href: "https://www.gamesradar.com/games/grand-theft-auto/gta-6-pc-commercial-release-mentioned-by-take-two-as-it-justifies-taking-down-over-7-000-unofficial-projects-trying-to-beat-rockstar-to-the-punch/",
+    },
+    short: "GamesRadar+ (Dec 2)",
+  },
   {
     id: "press-2026-12-02-second-takedown-wave",
     date: "2026-12-02",
@@ -307,8 +321,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Official PC version",
     state: "None announced",
     tone: "none",
-    summary: "Rockstar lists GTA VI for PS5 and Xbox Series X|S only. With no PC release there is no Steam version, so there is no Proton path to test yet.",
-    evidence: ["rockstar-2026-11-19"],
+    summary: "Rockstar lists GTA VI for PS5 and Xbox Series X|S only. With no PC release there is no Steam version, so there is no Proton path to test yet. Press notes that Take-Two's takedown notices mention its own future commercial release, but with no PC date or announcement.",
+    evidence: ["press-2026-12-02-commercial-release-wording", "rockstar-2026-11-19"],
   },
   {
     id: "community",
