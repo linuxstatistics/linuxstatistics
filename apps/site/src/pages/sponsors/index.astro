@@ -23,7 +23,7 @@ function status(t: SponsorTierInfo): { text: string; tone: "open" | "later" | "t
   return booked ? { text: "Taken", tone: "taken" } : { text: "Available", tone: "open" };
 }
 const supporterBuy = offer.tiers.some((t) => t.id === "supporter" && (t as SponsorTierInfo).checkout?.href);
-const slotsText = (t: SponsorTierInfo) => (t.slots === 1 ? "One sponsor at a time" : `Up to ${t.slots} sponsors`);
+const slotsText = (t: SponsorTierInfo) => (t.slots === 1 ? "One sponsor at a time" : `Up to ${t.slots} ${t.id === "supporter" ? "supporters" : "sponsors"}`);
 const hasFigures = mediaKit.period != null && (mediaKit.monthlyVisitors != null || mediaKit.monthlyPageViews != null);
 const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring LinuxStatistics")}`;
 ---

@@ -71,7 +71,7 @@ export const mediaKit = {
         id: "supporter",
         name: "Supporter",
         slots: 6,
-        summary: "Back an independent Linux site and get credited for it.",
+        summary: "Back an independent Linux site and get your logo on it.",
         includes: ["Your logo and link in the \"Supported by\" row on every page and on this page"],
         opensAtMonthlyVisitors: null,
         checkout: { href: "https://buy.stripe.com/fZufZhfXV7jI2rg1UF67S00", price: "$150 every 3 months" },
