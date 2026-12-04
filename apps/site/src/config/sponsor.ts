@@ -13,7 +13,7 @@ export interface Sponsor {
   endsOn?: string;
   /**
    * Our slugs of listed distros this sponsor makes (e.g. a hardware maker's own distro).
-   * Their results then carry a "<Sponsor>, a sponsor, makes this distro." note (C-05, DEC-0037).
+   * Their results then carry a "<Sponsor>, a sponsor, makes this distro." note. Sponsors never change results; this only discloses who pays.
    */
   makesDistros?: string[];
 }

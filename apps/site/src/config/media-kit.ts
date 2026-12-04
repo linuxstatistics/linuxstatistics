@@ -2,7 +2,7 @@
  * Public media-kit facts for /sponsors/. Fill the numbers from analytics once
  * the site is live; null hides a row. Round generously (nearest 100 or 1k).
  * Headline and Guide rates are quoted by email; only Supporter has a public price and
- * Stripe link (`checkout`, DEC-0039).
+ * Stripe link (`checkout`).
  */
 export type TierId = "headline" | "guide" | "supporter";
 
@@ -18,12 +18,18 @@ export interface SponsorTierInfo {
   /** Visitors per month at which the tier goes on sale; null = on sale now. */
   opensAtMonthlyVisitors: number | null;
   /**
-   * Self-serve checkout (DEC-0039): a Stripe Payment Link and the price it charges, shown
+   * Self-serve checkout: a Stripe Payment Link and the price it charges, shown
    * on /sponsors/ with a button. Omit to keep the tier "Email for rates". Only Supporter
    * is sold this way; Headline links are sent by email after a quote.
    */
   checkout?: { href: string; price: string };
 }
+
+/**
+ * Stripe Climate commitment: the share of each sponsorship payment made through Stripe that we
+ * contribute to carbon removal, and our public Stripe Climate page. An empty href hides every mention.
+ */
+export const climate = { percent: 1, href: "https://climate.stripe.com/2MyXOJ" };
 
 export const mediaKit = {
   /** Month the figures below describe, e.g. "October 2026"; null = no figures yet. */

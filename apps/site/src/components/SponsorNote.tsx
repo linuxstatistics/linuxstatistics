@@ -1,8 +1,8 @@
 import { sponsorMakingDistro, type Sponsor } from "../config/sponsor";
 
 /**
- * Disclosure next to a distro's results when an active sponsor makes that distro
- * (constitution C-05, DEC-0037). Renders nothing otherwise. Sponsors never change
+ * Disclosure next to a distro's results when an active sponsor makes that distro.
+ * Renders nothing otherwise. Sponsors never change
  * the results themselves; this only says who pays us.
  */
 export function SponsorNote({ slug, sponsors }: { slug: string; /** Tests only; defaults to the configured list. */ sponsors?: Sponsor[] }) {

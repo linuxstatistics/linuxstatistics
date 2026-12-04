@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { CONTACT, OPERATOR, SOURCE_URL } from "../../config/site";
+import { climate } from "../../config/media-kit";
 import { loadDistros } from "../../lib/data";
 
 const count = (await loadDistros()).length;
@@ -67,6 +68,7 @@ const count = (await loadDistros()).length;
     <p>
       Rankings, scores and editorial notes are never for sale. Sponsors and affiliate links pay for hosting; they don't change where a distro
       ranks or what we say about it. Paid placements are always labelled. See <a href="/sponsors/">Sponsors</a> and our <a href="/terms/">terms and community rules</a>.
+      {climate.href && <>{climate.percent}% of sponsorship payments made through Stripe go to carbon removal through <a href={climate.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Stripe Climate</a>.</>}
     </p>
 
     <h2>Open source</h2>

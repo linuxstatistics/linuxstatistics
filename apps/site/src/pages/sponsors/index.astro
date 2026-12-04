@@ -3,7 +3,7 @@ import Base from "../../layouts/Base.astro";
 import { CONTACT } from "../../config/site";
 import { sponsors } from "../../config/sponsor";
 import { affiliateProviders } from "../../config/affiliate";
-import { mediaKit, type SponsorTierInfo } from "../../config/media-kit";
+import { climate, mediaKit, type SponsorTierInfo } from "../../config/media-kit";
 import { SponsorCard } from "../../components/SponsorCard";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -53,10 +53,13 @@ const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring
               {t.includes.map((i) => <li>{i}</li>)}
             </ul>
             {s.tone === "open" && t.checkout?.href && (
+              <>
               <p class="tier-buy">
                 <a class="cta" href={t.checkout.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Become a {t.name.toLowerCase()}</a>
                 <span>{t.checkout.price}, billed by Stripe. Cancel any time; your logo stays up until the paid term ends.</span>
               </p>
+              {climate.href && <p class="tier-note">{climate.percent}% of every payment funds carbon removal through <a href={climate.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Stripe Climate</a>.</p>}
+              </>
             )}
             {s.tone === "later" && t.opensAtMonthlyVisitors != null && (
               <p class="tier-note">On sale once the site reaches about {fmt(t.opensAtMonthlyVisitors)} visitors a month. Ask and we'll tell you when it opens.</p>
@@ -76,6 +79,7 @@ const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring
       {supporterBuy && <li>Supporter: billed every 3 months until you cancel, which you can do any time from the <a href="/contact/#contact-billing">billing portal</a>. Your logo stays up until the end of the period you've paid for.</li>}
       <li>Send a logo (SVG or PNG), your name, one line of up to 60 characters and a link. Supporters need only a logo and link{supporterBuy && <>, emailed to <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a> after you pay</>}. We set it live within two working days.</li>
       <li>Page views for your placement across your term, on request.</li>
+      {climate.href && <li>{climate.percent}% of every sponsorship payment, taken from revenue rather than profit, funds permanent carbon removal through <a href={climate.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Stripe Climate</a>. We do it because running the site's servers has a carbon footprint; it doesn't make us carbon neutral.</li>}
     </ul>
 
     <h2>Audience and reach</h2>
