@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMe, useProviders, loginHref, logout, devLogin } from "../api";
+import { useMe, useProviders, logout, devLogin } from "../api";
 import { AuthSkeleton } from "./Skeleton";
 import { rememberAuth } from "../lib/auth-hint";
+import { CLERK_ON, clerkSignOut, loadClerk, onClerkSession, openClerkSignIn, shouldLoadClerk } from "../lib/clerk";
 
 export function AuthControl() {
   const { data: me, isPending: mePending } = useMe();
@@ -12,17 +13,46 @@ export function AuthControl() {
   useEffect(() => {
     if (!mePending) rememberAuth(Boolean(me));
   }, [me, mePending]);
+  // Clerk: refetch /api/me whenever its session appears or goes away. Clerk itself loads here
+  // only when the browser carries the signed-in hint (to restore the session) or a sign-in is in flight.
+  useEffect(() => {
+    if (!CLERK_ON) return;
+    let last: string | null | undefined;
+    const off = onClerkSession((id) => {
+      if (id !== last) {
+        last = id;
+        qc.invalidateQueries({ queryKey: ["me"] });
+      }
+    });
+    if (shouldLoadClerk()) void loadClerk();
+    return off;
+  }, [qc]);
 
   if (mePending || (!me && providersPending)) return <AuthSkeleton />;
 
   if (me) {
     return <AccountMenu me={me} onSignOut={async () => {
-      await logout();
+      if (CLERK_ON) await clerkSignOut();
+      else await logout();
+      rememberAuth(false);
       qc.invalidateQueries({ queryKey: ["me"] });
     }} />;
   }
 
   const list = providers ?? [];
+
+  if (CLERK_ON) {
+    return (
+      <div className="auth-control signin-menu">
+        <button type="button" className="signin signin-trigger" aria-label="Sign in" onClick={async () => {
+            if ((await openClerkSignIn()) === "already") qc.invalidateQueries({ queryKey: ["me"] });
+          }}>
+          <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
+          <span className="signin-label">Sign in</span>
+        </button>
+      </div>
+    );
+  }
 
   const handleDev = async () => {
     await devLogin();
@@ -51,20 +81,14 @@ export function AuthControl() {
         <div className="signin-popover" role="menu">
           {list.length === 0 && (
             <p className="signin-note" role="note">
-              Sign-in is coming soon: rate distros and mark the ones you use with your GitHub, GitLab or Codeberg account.
+              Sign-in is coming soon: rate distros and mark the ones you use.
             </p>
           )}
-          {list.map((p) =>
-            p.slug === "dev" ? (
-              <button key="dev" type="button" role="menuitem" className="signin-option" onClick={handleDev}>
-                {p.displayName}
-              </button>
-            ) : (
-              <a key={p.slug} role="menuitem" className="signin-option" href={loginHref(p.slug)}>
-                Sign in with {p.displayName}
-              </a>
-            ),
-          )}
+          {list.map((p) => (
+            <button key={p.slug} type="button" role="menuitem" className="signin-option" onClick={handleDev}>
+              {p.displayName}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -125,7 +149,7 @@ function AccountMenu({
       {open && (
         <div className="signin-popover" role="menu" aria-label="Account">
           <div className="menu-head" role="presentation">
-            Signed in with {PROVIDER_NAMES[me.provider] ?? me.provider}
+            {me.provider === "clerk" ? "Signed in as" : `Signed in with ${PROVIDER_NAMES[me.provider] ?? me.provider}`}
             <b>{me.username}</b>
           </div>
           {me.role === "admin" && (

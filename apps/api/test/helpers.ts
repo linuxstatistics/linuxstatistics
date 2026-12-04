@@ -6,7 +6,7 @@ export async function loginAs(
   body: {
     providerUserId: string;
     username: string;
-    provider?: "github" | "gitlab" | "codeberg";
+    provider?: "github" | "gitlab" | "codeberg" | "clerk";
     role?: "user" | "admin";
     accountCreatedAt?: string;
   },

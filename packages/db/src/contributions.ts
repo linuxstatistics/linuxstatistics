@@ -42,6 +42,11 @@ export async function setUserRole(db: Database, id: number, role: "user" | "admi
   await db.update(users).set({ role }).where(eq(users.id, id));
 }
 
+export async function findUserByIdentity(db: Database, provider: AuthProvider, providerUserId: string): Promise<UserRow | null> {
+  const [row] = await db.select().from(users).where(and(eq(users.provider, provider), eq(users.providerUserId, providerUserId)));
+  return (row as UserRow) ?? null;
+}
+
 export async function findUserById(db: Database, id: number): Promise<UserRow | null> {
   const [row] = await db.select().from(users).where(eq(users.id, id));
   return (row as UserRow) ?? null;
@@ -128,15 +133,14 @@ export interface ContributionAggregate {
   count: number;
   /** Plain mean of counted ratings; null with no ratings. */
   mean: number | null;
-  /** Counted ratings from verified (forge) accounts. */
+  /** Counted ratings from verified accounts. */
   verifiedCount: number;
   usesItCount: number;
 }
 
 /**
- * Per-distro aggregates over visible rows only (DEC-0014). Every current
- * account signs in through a forge (GitHub, GitLab, Codeberg), so all ratings
- * count as verified; email accounts (specs/007) will add a pending state.
+ * Per-distro aggregates over visible rows only. Every signed-in account counts
+ * as verified, so every counted rating is verified.
  * Distros with no visible rows are absent.
  */
 export async function getContributionAggregates(

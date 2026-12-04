@@ -13,9 +13,22 @@ import type {
 // Same origin by default: Caddy (prod) or the Astro dev proxy routes /api to Fastify.
 const BASE: string = import.meta.env.PUBLIC_API_URL ?? "";
 
+import { authHeaders } from "./lib/clerk";
+
+/** A non-2xx API response; `status` lets callers tell "sign in again" from "try again". */
+export class ApiError extends Error {
+  constructor(
+    path: string,
+    readonly status: number,
+  ) {
+    super(`${path} -> ${status}`);
+    this.name = "ApiError";
+  }
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, { credentials: "include" });
-  if (!res.ok) throw new Error(`${path} -> ${res.status}`);
+  const res = await fetch(`${BASE}${path}`, { credentials: "include", headers: await authHeaders() });
+  if (!res.ok) throw new ApiError(path, res.status);
   return res.json() as Promise<T>;
 }
 
@@ -23,10 +36,10 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<T>
   const res = await fetch(`${BASE}${path}`, {
     method,
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(await authHeaders()) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`${path} -> ${res.status}`);
+  if (!res.ok) throw new ApiError(path, res.status);
   return res.json() as Promise<T>;
 }
 
@@ -58,7 +71,7 @@ export function useMe() {
   return useQuery({
     queryKey: ["me"],
     queryFn: async (): Promise<Me | null> => {
-      const res = await fetch(`${BASE}/api/me`, { credentials: "include" });
+      const res = await fetch(`${BASE}/api/me`, { credentials: "include", headers: await authHeaders() });
       if (res.status === 401) return null;
       if (!res.ok) throw new Error(`/api/me -> ${res.status}`);
       return (await res.json()) as Me | null;
@@ -96,10 +109,6 @@ export function useEmailSignup() {
   });
 }
 
-export function loginHref(slug: string): string {
-  return `${BASE}/api/auth/${slug}`;
-}
-
 export function useProviders() {
   return useQuery({
     queryKey: ["providers"],
@@ -109,7 +118,7 @@ export function useProviders() {
   });
 }
 
-/** Dev-only: mint a local session without a real OAuth app. */
+/** Dev-only: mint a local session when Clerk isn't configured. */
 export async function devLogin(): Promise<void> {
   await fetch(`${BASE}/api/auth/dev-login`, {
     method: "POST",

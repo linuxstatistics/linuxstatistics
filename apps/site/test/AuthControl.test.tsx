@@ -15,19 +15,18 @@ function renderControl() {
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-test("signed out: renders a sign-in trigger and provider options", async () => {
+test("signed out: the dev login is the only option the API lists", async () => {
   global.fetch = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.includes("/api/me")) return new Response("{}", { status: 401 });
     if (url.includes("/api/auth/providers"))
-      return new Response(JSON.stringify([{ slug: "github", displayName: "GitHub" }, { slug: "gitlab", displayName: "GitLab" }]), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify([{ slug: "dev", displayName: "Dev login" }]), { status: 200, headers: { "content-type": "application/json" } });
     return new Response("{}", { status: 200 });
   }) as unknown as typeof fetch;
   renderControl();
   await waitFor(() => expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument());
   screen.getByRole("button", { name: /sign in/i }).click();
-  expect(await screen.findByText("Sign in with GitHub")).toBeInTheDocument();
-  expect(screen.getByText("Sign in with GitLab")).toBeInTheDocument();
+  expect(await screen.findByRole("menuitem", { name: "Dev login" })).toBeInTheDocument();
 });
 
 test("signed out with no providers yet: the button still shows and says sign-in is coming", async () => {
@@ -39,7 +38,9 @@ test("signed out with no providers yet: the button still shows and says sign-in 
   renderControl();
   const trigger = await screen.findByRole("button", { name: /sign in/i });
   trigger.click();
-  expect(await screen.findByText(/Sign-in is coming soon/)).toBeInTheDocument();
+  const note = await screen.findByText(/Sign-in is coming soon/);
+  expect(note).toBeInTheDocument();
+  expect(note).not.toHaveTextContent(/GitHub|GitLab|Codeberg/);
   expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
 });
 
@@ -58,6 +59,20 @@ test("signed in: username opens an account menu with sign out", async () => {
   trigger.click();
   expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
   expect(screen.getByText("Signed in with GitLab")).toBeInTheDocument();
+});
+
+test("a Clerk account shows just 'Signed in as' and the username", async () => {
+  global.fetch = vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/api/me"))
+      return new Response(JSON.stringify({ id: 2, provider: "clerk", username: "tux", avatarUrl: null, role: "user" }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  }) as unknown as typeof fetch;
+  renderControl();
+  (await screen.findByRole("button", { name: "Account menu for tux" })).click();
+  const head = await screen.findByText(/Signed in as/);
+  expect(head).toHaveTextContent("Signed in astux");
+  expect(head).not.toHaveTextContent(/with/);
 });
 
 test("admins see an admin link in the account menu", async () => {

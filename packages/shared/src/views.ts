@@ -14,7 +14,7 @@ export const userRatingSchema = z.object({
   count: z.number().int(),
   // Plain mean of the counted ratings, for transparency.
   mean: z.number().nullable(),
-  // How many counted ratings come from verified (forge) accounts.
+  // How many counted ratings come from verified accounts.
   verifiedCount: z.number().int(),
 });
 export type UserRating = z.infer<typeof userRatingSchema>;
@@ -39,7 +39,7 @@ export function smoothedScore(sum: number, n: number, siteMean: number, c = RATI
   return (c * siteMean + sum) / (c + n);
 }
 
-export const authProviderSchema = z.enum(["github", "gitlab", "codeberg"]);
+export const authProviderSchema = z.enum(["github", "gitlab", "codeberg", "clerk"]);
 export type AuthProvider = z.infer<typeof authProviderSchema>;
 
 export const meSchema = z.object({

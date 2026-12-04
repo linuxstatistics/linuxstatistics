@@ -62,13 +62,14 @@ pnpm-workspace monorepo (`packages/*`, `apps/*`), TypeScript, ESM. Data flows on
 
 ## Auth and contributions
 
-Write endpoints require a session. Sign-in uses OAuth2 with GitHub, GitLab or Codeberg; a provider is enabled only when both its client id and secret are set. Never commit a `.env`.
+Write endpoints require an authenticated user. Sign-in is Clerk's (hosted); the API has no OAuth of its own. Never commit a `.env`.
 
-- Base: `SESSION_SECRET` (>= 32 chars, required when `NODE_ENV=production`), `API_PUBLIC_URL`, `WEB_ORIGIN` (site origin; OAuth returns here, default `http://localhost:4380`).
-- Per provider (callback `${API_PUBLIC_URL}/api/auth/<provider>/callback`): `GITHUB_OAUTH_CLIENT_ID/SECRET`, `GITLAB_OAUTH_CLIENT_ID/SECRET`, `CODEBERG_OAUTH_CLIENT_ID/SECRET`.
-- Each `(provider, provider_user_id)` is an independent account; accounts are never linked across forges.
-- Admins: `ADMIN_USERS` (comma-separated `provider:#<id>` or `provider:<username>`, e.g. `github:#226349`). When set, matching accounts become admin at sign-in and unlisted admins are demoted. Admin pages live under `/admin/` (noindex, not in the sitemap, disallowed in robots.txt); the API enforces the role.
-- Local dev without OAuth: `ALLOW_DEV_LOGIN=1`, then POST `/api/auth/dev-login` `{ providerUserId, username, provider?, role? }`. The API refuses to start with it when `NODE_ENV=production`. Dev logins follow `ADMIN_USERS` like real sign-ins. Tests use `apps/api/test/helpers.ts:loginAs`.
+- Clerk is on when `CLERK_SECRET_KEY` (API) and `PUBLIC_CLERK_PUBLISHABLE_KEY` (site build) are set. The site loads Clerk's browser SDK on demand through `@clerk/shared/loadClerkJsScript` (`apps/site/src/lib/clerk.ts`): only on a sign-in click or when the `ls_auth` hint is set, never in page HTML, so visitors who don't sign in never contact Clerk (`scripts/check-site.sh` enforces this for built HTML). The site sends the session token as `Authorization: Bearer` (`api.ts`; `authHeaders()` returns `{}` without loading Clerk when there is no hint). `apps/api/src/lib/clerk.ts` verifies the token on every request (`WEB_ORIGIN` is the authorized party) and finds or creates the `users` row with `provider = "clerk"` and `provider_user_id = <Clerk user id>`, reading the profile from Clerk only the first time. With Clerk on, the session cookie is ignored. Without `CLERK_SECRET_KEY` the API still starts; sign-in is just unavailable.
+- Base: `SESSION_SECRET` (>= 32 chars, required when `NODE_ENV=production`; signs the `ls_session` cookie used by dev login), `WEB_ORIGIN` (site origin, default `http://localhost:4380`).
+- Each `(provider, provider_user_id)` is an independent account. The `github`, `gitlab` and `codeberg` account types remain valid in the schema but nothing creates them except dev login.
+- Ratings from `clerk` accounts are allowed at once; the 30-day account-age gate in `routes/contributions.ts` applies only to other account types. Spam is held back by Clerk's verified email and bot protection, the rate limit and hide-only moderation.
+- Admins: `ADMIN_USERS` (comma-separated `provider:#<id>` or `provider:<username>`, e.g. `clerk:#user_2abc` or `github:#226349`; `clerk` entries must use the `#<id>` form, name entries for it are ignored). When set, matching accounts become admin when first seen or signed in and unlisted admins are demoted. Admin pages live under `/admin/` (noindex, not in the sitemap, disallowed in robots.txt); the API enforces the role.
+- Local dev without Clerk: `ALLOW_DEV_LOGIN=1`, then POST `/api/auth/dev-login` `{ providerUserId, username, provider?, role? }`; `GET /api/auth/providers` then lists the dev entry (otherwise `[]`). The API refuses to start with it when `NODE_ENV=production`. Dev logins follow `ADMIN_USERS`. Tests use `apps/api/test/helpers.ts:loginAs`; `clerkUser` takes injectable `verify`/`fetchProfile` (`ClerkDeps`) for tests.
 
 ## Site config (public, no secrets)
 

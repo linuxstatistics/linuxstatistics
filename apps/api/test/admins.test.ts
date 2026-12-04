@@ -21,3 +21,18 @@ test("unset means leave roles alone", () => {
   expect(adminFromEnv(me, undefined)).toBeNull();
   expect(adminFromEnv(me, "")).toBeNull();
 });
+
+test("matches a Clerk user id", () => {
+  const clerk = { provider: "clerk", providerUserId: "user_2abcXYZ", username: "someone" };
+  expect(parseAdminUsers("clerk:#user_2abcXYZ")).toEqual([{ provider: "clerk", id: "user_2abcXYZ" }]);
+  expect(adminFromEnv(clerk, "clerk:#user_2abcXYZ")).toBe(true);
+  expect(adminFromEnv(clerk, "clerk:#user_other")).toBe(false);
+  expect(adminFromEnv(clerk, "github:#user_2abcXYZ")).toBe(false);
+});
+
+test("a Clerk account is never matched by name", () => {
+  const clerk = { provider: "clerk", providerUserId: "user_2abcXYZ", username: "Chris" };
+  expect(parseAdminUsers("clerk:chris")).toEqual([]);
+  expect(adminFromEnv(clerk, "clerk:chris, github:#226349")).toBe(false);
+  expect(adminFromEnv(clerk, "clerk:chris")).toBeNull();
+});

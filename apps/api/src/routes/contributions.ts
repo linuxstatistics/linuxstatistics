@@ -26,9 +26,11 @@ export function registerContributionRoutes(app: FastifyInstance, db: Database): 
     { preHandler: auth, config: { rateLimit } },
     async (req, reply) => {
       const user = (req as typeof req & { authUser: UserRow }).authUser;
-      // account-age gate
+      // Accounts that predate the site by forge-account age must be 30 days old. Clerk accounts are
+      // exempt: their age is the sign-up date, and spam is held back by Clerk's verified email and
+      // bot protection, the rate limit above and hide-only moderation.
       const created = user.accountCreatedAt?.getTime() ?? 0;
-      if (Date.now() - created < MIN_ACCOUNT_AGE_MS) {
+      if (user.provider !== "clerk" && Date.now() - created < MIN_ACCOUNT_AGE_MS) {
         reply.code(403);
         return { error: "account_too_new" };
       }

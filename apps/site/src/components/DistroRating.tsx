@@ -1,6 +1,7 @@
 import type { Me } from "@linux-statistics/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { devLogin, loginHref, useDeleteContribution, useDistro, useMe, useProviders, useUpsertContribution } from "../api";
+import { ApiError, devLogin, useDeleteContribution, useDistro, useMe, useProviders, useUpsertContribution } from "../api";
+import { CLERK_ON, openClerkSignIn } from "../lib/clerk";
 import { Island } from "./Island";
 import { RatingWidget } from "./RatingWidget";
 import { RatingSkeleton } from "./Skeleton";
@@ -23,8 +24,15 @@ function DistroRatingInner({ slug }: { slug: string }) {
       onSave={(c) => save.mutate(c)}
       onDelete={() => remove.mutate()}
       saved={save.isSuccess}
+      saveError={save.error ? { status: save.error instanceof ApiError ? save.error.status : undefined } : null}
+      onSignIn={
+        CLERK_ON
+          ? async () => {
+              if ((await openClerkSignIn()) === "already") qc.invalidateQueries({ queryKey: ["me"] });
+            }
+          : undefined
+      }
       providers={providers ?? []}
-      loginHref={loginHref}
       onDevLogin={async () => {
         await devLogin();
         qc.invalidateQueries({ queryKey: ["me"] });

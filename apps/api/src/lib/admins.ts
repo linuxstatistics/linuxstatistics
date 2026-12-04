@@ -1,10 +1,11 @@
 /**
  * ADMIN_USERS: comma-separated sign-in identities that get the admin role
- * when they sign in, e.g. "github:#226349, gitlab:chris".
+ * when they sign in, e.g. "clerk:#user_2abc, github:#226349, gitlab:chris".
  *   provider:#<id>   matches the provider's numeric account id (safest: never changes)
- *   provider:<name>  matches the username, case-insensitive
+ *   provider:<name>  matches the username, case-insensitive; not accepted for `clerk`,
+ *                    where the display name is chosen by the user
  * When ADMIN_USERS is set it is the source of truth: matching accounts are made
- * admin and other admins are demoted at their next sign-in.
+ * admin and other admins are demoted the next time they are seen.
  */
 export interface Identity {
   provider: string;
@@ -28,7 +29,9 @@ export function parseAdminUsers(raw: string | undefined): AdminEntry[] {
     const provider = entry.slice(0, i).toLowerCase();
     const who = entry.slice(i + 1).trim();
     if (!who) continue;
-    out.push(who.startsWith("#") ? { provider, id: who.slice(1) } : { provider, name: who.toLowerCase() });
+    if (who.startsWith("#")) out.push({ provider, id: who.slice(1) });
+    // A Clerk display name is user-chosen, so a name entry would let anyone claim admin: ids only.
+    else if (provider !== "clerk") out.push({ provider, name: who.toLowerCase() });
   }
   return out;
 }

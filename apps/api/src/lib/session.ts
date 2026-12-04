@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import secureSession from "@fastify/secure-session";
 import { findUserById, type Database, type UserRow } from "@linux-statistics/db";
+import { clerkEnabled, clerkUser, type ClerkDeps } from "./clerk.js";
 
 const DEV_SECRET = "dev-only-session-secret-change-me-32b!!";
 
@@ -34,8 +35,12 @@ export async function registerSession(app: FastifyInstance): Promise<void> {
   });
 }
 
-/** Load the current user from the session, or null. */
-export async function currentUser(db: Database, req: FastifyRequest): Promise<UserRow | null> {
+/**
+ * Load the current user, or null. With Clerk enabled the Bearer token is the only
+ * credential; otherwise the session cookie is used (dev login).
+ */
+export async function currentUser(db: Database, req: FastifyRequest, clerkDeps?: ClerkDeps): Promise<UserRow | null> {
+  if (clerkEnabled()) return clerkUser(db, req, clerkDeps);
   const id = req.session.get("userId");
   if (typeof id !== "number") return null;
   return findUserById(db, id);

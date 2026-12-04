@@ -199,5 +199,9 @@ PY
 fi
 # Drafts never reach a production build.
 if grep -rlqE 'article-draft-banner|article-draft-tag|Draft, not published' "$DIST/articles" 2>/dev/null; then echo "FAIL: a draft article is in the build"; fail=1; else echo "ok:   no draft articles in the build"; fi
+# Privacy promise: visitors who never sign in get no Clerk script, host or key in any page. Clerk loads on demand from JS.
+if grep -rIlE --include='*.html' -i '<(script|link)[^>]*clerk|data-clerk|window\.Clerk|clerk\.accounts\.dev|clerk-js|clerk\.browser|pk_(test|live)_' "$DIST" | grep -q .; then
+  echo "FAIL: built HTML references a Clerk script, host or key:"; grep -rIlE --include='*.html' -i '<(script|link)[^>]*clerk|data-clerk|window\.Clerk|clerk\.accounts\.dev|clerk-js|clerk\.browser|pk_(test|live)_' "$DIST" | head -5; fail=1
+else echo "ok:   no built HTML loads Clerk eagerly"; fi
 echo "distro pages: $(ls "$DIST/distro" | wc -l | tr -d ' ')"
 exit $fail

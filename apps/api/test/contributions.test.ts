@@ -14,6 +14,7 @@ beforeAll(async () => {
   const init = await initPgliteDb();
   client = init.client;
   await upsertDistro(init.db, { slug: "mint", name: "Linux Mint", family: "debian", status: "active" });
+  await upsertDistro(init.db, { slug: "fedora", name: "Fedora", family: "debian", status: "active" });
   app = await buildApp(init.db);
   await app.ready();
 });
@@ -36,6 +37,18 @@ test("rejects accounts younger than 30 days", async () => {
     payload: { rating: 5, usesIt: true, reviewBody: null },
   });
   expect(res.statusCode).toBe(403);
+});
+
+test("a brand-new clerk account can rate at once; a brand-new non-Clerk account cannot", async () => {
+  const today = new Date().toISOString();
+  const clerk = await loginAs(app, { provider: "clerk", providerUserId: "user_new", username: "fresh", accountCreatedAt: today });
+  const forge = await loginAs(app, { provider: "github", providerUserId: "103", username: "fresh2", accountCreatedAt: today });
+  const payload = { rating: 5, usesIt: true, reviewBody: null };
+  const ok = await app.inject({ method: "PUT", url: "/api/distros/fedora/contribution", headers: { cookie: clerk }, payload });
+  expect(ok.statusCode).toBe(200);
+  const blocked = await app.inject({ method: "PUT", url: "/api/distros/fedora/contribution", headers: { cookie: forge }, payload });
+  expect(blocked.statusCode).toBe(403);
+  expect(blocked.json().error).toBe("account_too_new");
 });
 
 test("upserts a contribution and reflects it in detail", async () => {

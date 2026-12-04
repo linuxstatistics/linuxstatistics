@@ -258,7 +258,7 @@ export const ingestionRuns = pgTable("ingestion_runs", {
 });
 
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
-export const authProviderEnum = pgEnum("auth_provider", ["github", "gitlab", "codeberg"]);
+export const authProviderEnum = pgEnum("auth_provider", ["github", "gitlab", "codeberg", "clerk"]);
 export const contributionSourceEnum = pgEnum("contribution_source", ["user"]);
 export const contributionStatusEnum = pgEnum("contribution_status", [
   "visible",
@@ -275,7 +275,7 @@ export const users = pgTable(
     username: text("username").notNull(),
     avatarUrl: text("avatar_url"),
     role: userRoleEnum("role").notNull().default("user"),
-    // Source-forge account creation time, captured at signup; powers the account-age gate.
+    // Account creation time at the identity provider, captured at signup; powers the account-age gate for non-Clerk accounts.
     accountCreatedAt: timestamp("account_created_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

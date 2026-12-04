@@ -22,9 +22,11 @@ export interface ModerationRow {
 
 const DAY = 86_400_000;
 
-/** Plain trust note from what we know about the account: forge age and time on this site. */
+const ACCOUNT_KINDS: Record<string, string> = { github: "GitHub", gitlab: "GitLab", codeberg: "Codeberg", clerk: "Clerk" };
+
+/** Plain trust note from what we know about the account: where it comes from and its age. */
 export function trustNote(a: ModerationRow["author"], now = Date.now()): string {
-  const forge = a.provider === "github" ? "GitHub" : a.provider === "gitlab" ? "GitLab" : "Codeberg";
+  const forge = ACCOUNT_KINDS[a.provider] ?? a.provider;
   if (!a.accountCreatedAt) return `${forge} account, age unknown`;
   const days = (now - new Date(a.accountCreatedAt).getTime()) / DAY;
   if (days < 30) return `New ${forge} account (${Math.floor(days)} days old)`;

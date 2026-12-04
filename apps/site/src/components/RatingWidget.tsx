@@ -8,8 +8,9 @@ export function RatingWidget({
   onDelete,
   saved = false,
   providers = [],
-  loginHref = (slug) => `/api/auth/${slug}`,
   onDevLogin,
+  onSignIn,
+  saveError = null,
 }: {
   me: Me | null;
   mine: Contribution | null;
@@ -17,10 +18,13 @@ export function RatingWidget({
   onDelete: () => void;
   /** True once the user's save has succeeded. */
   saved?: boolean;
-  /** Sign-in options shown to signed-out visitors. */
+  /** Local sign-in options shown to signed-out visitors when Clerk is off. */
   providers?: ProviderSummary[];
-  loginHref?: (slug: string) => string;
   onDevLogin?: () => void;
+  /** Opens the hosted sign-in; when given it replaces every other signed-out option. */
+  onSignIn?: () => void;
+  /** The last failed save, if any. */
+  saveError?: { status?: number } | null;
 }) {
   const [rating, setRating] = useState<number | null>(mine?.rating ?? null);
   const [usesIt, setUsesIt] = useState<boolean>(mine?.usesIt ?? false);
@@ -29,28 +33,29 @@ export function RatingWidget({
   const [dirty, setDirty] = useState(false);
 
   if (!me) {
-    const usable = providers.filter((p) => p.slug !== "dev" || onDevLogin);
+    const usable = providers.filter((p) => p.slug === "dev" && onDevLogin);
     return (
       <div className="rating-widget">
-        <p className="signin-lead">Sign in to rate, review or mark that you use it. Your forge account only identifies you; we never post anything.</p>
+        <p className="signin-lead">
+          Sign in to rate, review or mark that you use it.
+          {onSignIn
+            ? " Use your email, GitHub, Google or GitLab account. We never post anything on your behalf."
+            : " We never post anything on your behalf."}
+        </p>
         <div className="signin-prompt">
-          {usable.length === 0 ? (
+          {onSignIn ? (
+            <button type="button" className="signin-cta" onClick={onSignIn}>Sign in to rate</button>
+          ) : usable.length === 0 ? (
             <>
               <button type="button" className="signin-cta" disabled aria-describedby="signin-soon">Sign in to rate</button>
               <span id="signin-soon" className="signin-soon">Coming soon</span>
             </>
           ) : (
-            usable.map((p) =>
-              p.slug === "dev" ? (
-                <button key="dev" type="button" className="signin-cta" onClick={onDevLogin}>
-                  Sign in with {p.displayName}
-                </button>
-              ) : (
-                <a key={p.slug} className="signin-cta" href={loginHref(p.slug)}>
-                  Sign in with {p.displayName}
-                </a>
-              ),
-            )
+            usable.map((p) => (
+              <button key={p.slug} type="button" className="signin-cta" onClick={onDevLogin}>
+                Sign in with {p.displayName}
+              </button>
+            ))
           )}
         </div>
       </div>
@@ -117,9 +122,14 @@ export function RatingWidget({
           </button>
         )}
       </div>
+      {saveError && !showConfirm && (
+        <p className="rating-error" role="alert">
+          {saveError.status === 401 ? "Please sign in again." : "Couldn't save. Please try again."}
+        </p>
+      )}
       {showConfirm && (
         <p className="rating-saved" role="status">
-          Saved, thanks. The community score updates when the site next rebuilds.
+          Saved, thanks! Your rating usually shows in the community score within a day.
         </p>
       )}
     </div>

@@ -5,6 +5,15 @@
  */
 const KEY = "ls_auth";
 
+/** True when this browser was signed in last time (the flag `rememberAuth` sets). */
+export function hasAuthHint(): boolean {
+  try {
+    return localStorage.getItem(KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function rememberAuth(signedIn: boolean): void {
   try {
     if (signedIn) localStorage.setItem(KEY, "1");

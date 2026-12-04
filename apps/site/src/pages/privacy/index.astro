@@ -49,13 +49,18 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
     </ul>
 
     <h2>If you sign in</h2>
-    <p>You sign in with GitHub, GitLab or Codeberg. We never see your password. We ask only for read access to your public profile, and store:</p>
+    <p>
+      Sign-in is handled by <a href="https://clerk.com/legal/privacy" target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Clerk</a>, which acts as our processor. You sign in with your email address or with
+      a GitHub, Google or GitLab account. Clerk holds your email address and how you signed in; we never see your password and don't
+      store your email address for the account. Clerk's script and cookies are used only once you choose to sign in, and while you stay signed in. If you never sign in, your browser never contacts Clerk.
+    </p>
+    <p>Next to your ratings, we store:</p>
     <ul>
-      <li>which service you used and its account ID, your username and your avatar link;</li>
-      <li>when that account was created, to stop brand-new accounts from flooding ratings;</li>
+      <li>your Clerk user ID, a display name and your avatar link;</li>
+      <li>when your account was created;</li>
       <li>your role (user or moderator) and when you first signed in.</li>
     </ul>
-    <p>A signed, HTTP-only session cookie (<code>ls_session</code>) keeps you signed in. It's needed for sign-in to work, isn't used for tracking, and is cleared when you sign out.</p>
+    <p>You can sign out from the account menu. To delete your account, email us at the address above.</p>
 
     <h2>Ratings, reviews and "I use this"</h2>
     <p>
@@ -120,7 +125,7 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
       <li><strong>Vercel</strong>, which hosts the site{analytics.enabled && ", counts page views and measures load times"}.</li>
       <li><strong>Neon</strong>, which hosts the database.</li>
       <li><strong>Resend</strong>, our email delivery service, only for subscribers: it sends the confirmation and the report and keeps the subscriber list.</li>
-      <li><strong>GitHub, GitLab or Codeberg</strong>, only when you choose to sign in with them.</li>
+      <li><strong>Clerk</strong>, which runs sign-in and holds the email address and sign-in method of everyone who has an account.</li>
     </ul>
     <p>We don't sell, rent or share your data for advertising. Some of these providers are in the United States; where the law requires, transfers are covered by their standard data-protection terms.</p>
 
