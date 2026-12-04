@@ -1,7 +1,11 @@
 import type { DistroListItem, MarketSharePoint, Meta } from "@linux-statistics/shared";
+import { lastFullMonth } from "../sources/wikipedia.js";
 
 export interface MonthlySummary {
-  month: string; // "November 2026"
+  /** The last full month in the data, e.g. "November 2026" for an index rebuilt in December. */
+  month: string;
+  /** The same month as YYYY-MM. */
+  dataMonth: string;
   capturedAt: string; // YYYY-MM-DD
   top10: { rank: number; name: string; slug: string; hitsPerDay: number | null }[];
   rising: { name: string; slug: string; rank: number; rank1m: number; climb: number }[];
@@ -10,14 +14,18 @@ export interface MonthlySummary {
   totalTracked: number;
 }
 
-/** The month's date: when the composite index was last rebuilt (by the wikipedia ingest). Same rule for the email and the site's card. */
+/**
+ * When the composite index was last rebuilt (by the wikipedia ingest). The report is named after the
+ * last full month before this date, which is the newest month the ingest fetched. Same rule for the
+ * email and the site's card.
+ */
 export function summaryDate(meta: Meta, now: Date = new Date()): Date {
   const idx = meta.sources.find((s) => s.source === "wikipedia");
   return idx?.lastSuccessAt ? new Date(idx.lastSuccessAt) : now;
 }
 
 /** Path of the month's share card on the site, e.g. "/monthly/2026-11.png". */
-export const cardPath = (s: MonthlySummary) => `/monthly/${s.capturedAt.slice(0, 7)}.png`;
+export const cardPath = (s: MonthlySummary) => `/monthly/${s.dataMonth}.png`;
 
 const monthName = (d: Date) => d.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -45,8 +53,10 @@ export function buildSummary(
     const x = new Date(a), y = new Date(b);
     return (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + y.getUTCMonth() - x.getUTCMonth();
   };
+  const dataMonth = lastFullMonth(capturedAt);
   return {
-    month: monthName(capturedAt),
+    month: monthName(new Date(`${dataMonth}-01T00:00:00Z`)),
+    dataMonth,
     capturedAt: capturedAt.toISOString().slice(0, 10),
     top10: ranked.slice(0, 10).map((d) => ({ rank: d.rank, name: d.name, slug: d.slug, hitsPerDay: d.hitsPerDay })),
     rising: rising.slice(0, 5).map((d) => ({

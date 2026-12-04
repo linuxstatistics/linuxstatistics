@@ -15,7 +15,7 @@ const share: MarketSharePoint[] = [
   { capturedAt: "2026-09-01T00:00:00.000Z", region: "global", platform: "linux", sharePct: 4.54 },
   { capturedAt: "2026-10-01T00:00:00.000Z", region: "global", platform: "linux", sharePct: 5.66 },
 ];
-const s = buildSummary(list, [list[2]!, list[3]!], share, new Date("2026-11-03T00:30:00Z"));
+const s = buildSummary(list, [list[2]!, list[3]!], share, new Date("2026-12-03T00:30:00Z"));
 
 test("summary: top list, risers, fallers and share change", () => {
   expect(s.month).toBe("November 2026");
@@ -36,10 +36,15 @@ test("markdown and email carry the data; email escapes names and has an unsubscr
   expect(html).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
 });
 
-test("the month's date and card path follow the composite index rebuild", () => {
+test("the report is named after the last full month before the composite index rebuild", () => {
   const meta = { trackedDistros: 1, sources: [{ source: "wikipedia", lastSuccessAt: "2026-11-03T05:40:00.000Z", status: "success" }] } as unknown as Parameters<typeof summaryDate>[0];
   expect(summaryDate(meta).toISOString()).toBe("2026-11-03T05:40:00.000Z");
+  expect(s.dataMonth).toBe("2026-11");
+  expect(s.capturedAt).toBe("2026-12-03");
   expect(cardPath(s)).toBe("/monthly/2026-11.png");
+  const jan = buildSummary(list, [], share, new Date("2027-01-02T03:00:00Z"));
+  expect(jan.month).toBe("December 2026");
+  expect(cardPath(jan)).toBe("/monthly/2026-12.png");
 });
 
 test("share card renders a 1200x630 PNG", async () => {

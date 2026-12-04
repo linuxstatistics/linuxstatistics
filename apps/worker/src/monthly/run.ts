@@ -37,7 +37,7 @@ async function main() {
   ]);
   const summary = buildSummary(list, rising, share, summaryDate(meta));
 
-  const out = resolve(outIdx >= 0 ? args[outIdx + 1]! : `monthly/${summary.capturedAt.slice(0, 7)}`);
+  const out = resolve(outIdx >= 0 ? args[outIdx + 1]! : `monthly/${summary.dataMonth}`);
   mkdirSync(out, { recursive: true });
   const md = summaryMarkdown(summary, site);
   // The site build publishes the same card at this path (apps/site/src/pages/monthly/).
@@ -62,7 +62,7 @@ async function main() {
         subject: `Linux distro rankings — ${summary.month}`,
         html,
         text: md,
-        name: `Monthly rankings ${summary.capturedAt.slice(0, 7)}`,
+        name: `Monthly rankings ${summary.dataMonth}`,
       },
       key,
     );
