@@ -84,6 +84,8 @@ if grep -oE '<lastmod>[^<]*</lastmod>' "$DIST"/sitemap-[0-9]*.xml | grep -qvE '<
 grep -q '<loc>https://[^<]*/articles/how-we-rank-distros/</loc><lastmod>[0-9]' "$DIST"/sitemap-[0-9]*.xml && echo "ok:   articles have a lastmod" || { echo "FAIL: article without lastmod in the sitemap"; fail=1; }
 # The islands' list is internal: disallowed for crawlers and never in the sitemap.
 check robots.txt 'Disallow: /lists/' "robots.txt disallows /lists/"
+# The any-pair compare view (/compare/?a=…&b=…) duplicates the prerendered pairs.
+check robots.txt 'Disallow: /compare/?' "robots.txt disallows compare query URLs"
 # Search-result lengths (Bing flags long titles and long or short descriptions). Limits in scripts/check-meta.py.
 if out=$(python3 "$(dirname "$0")/check-meta.py" "$DIST"); then echo "ok:   ${out##*$'\n'}"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
 # A bare `animation:` shorthand minifies to `animation:none` and silently kills

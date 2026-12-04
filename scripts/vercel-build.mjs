@@ -181,7 +181,10 @@ async function main() {
       { src: "^/admin(?:/.*)?$", headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" }, dest: "/api" },
       { handle: "filesystem" },
       { src: "^/api/.*$", dest: "/api" },
-      // Directory pages without a trailing slash (e.g. /rising) serve their index.html.
+      // Extensionless paths that are not a file (e.g. /rising) move to the trailing-slash URL,
+      // so search engines see one address per page. Unknown paths then get the 404 page there.
+      { src: "^/((?:[^/]+/)*[^/.]+)$", status: 301, headers: { Location: "/$1/" } },
+      // Directory pages with a dot in the last segment still serve their index.html.
       { src: "^/(.*[^/])$", dest: "/$1/index.html", check: true },
       { handle: "error" },
       { status: 404, src: "^(?!/api).*$", dest: "/404.html" },
