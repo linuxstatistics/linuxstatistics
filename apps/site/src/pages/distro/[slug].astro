@@ -3,6 +3,7 @@ import MiamiCard from "../../components/MiamiCard.astro";
 import Base from "../../layouts/Base.astro";
 import RankCredit from "../../components/RankCredit.astro";
 import { DistroStats } from "../../components/DistroStats";
+import { SponsorNote } from "../../components/SponsorNote";
 import { DistroRating } from "../../components/DistroRating";
 import { SwitchReport } from "../../components/SwitchReport";
 import { AffiliateBlock } from "../../components/AffiliateBlock";
@@ -133,6 +134,7 @@ const jsonLd = {
         </div>
       )}
     </div>
+    <SponsorNote slug={data.slug} />
     <div class="distro-grid">
       <div class="distro-main">
         <section class="dsec dsec-overview" aria-label="Overview">

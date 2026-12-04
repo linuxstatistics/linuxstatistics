@@ -12,6 +12,7 @@ import { hardwareRisks } from "../lib/hardware-notes";
 import { QuizCountNote } from "./QuizCountNote";
 import { SwitchReport } from "./SwitchReport";
 import { InlineEmail, QUIZ_EMAIL } from "./InlineEmail";
+import { SponsorNote } from "./SponsorNote";
 
 export interface PickerDistro {
   slug: string;
@@ -362,6 +363,7 @@ function ResultCard({ r, i, d, p, server, forUse }: { r: Suggestion; i: number; 
         {d.rankTrend ? ` · ${d.rankTrend > 0 ? "up" : "down"} ${Math.abs(d.rankTrend)} in a year` : ""}
       </p>
       <p>{p.blurb}</p>
+      <SponsorNote slug={d.slug} />
       {r.reasons.length > 0 && (
         <ul className="why-fits">
           {r.reasons.map((why) => (

@@ -303,6 +303,7 @@ html.cmdk-open { overflow: hidden; }
 
 /* Sidebar sponsor card: labelled, visually distinct from editorial content */
 .sponsor-card { display: grid; gap: 10px; margin: 0 0 28px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: var(--radius); background: color-mix(in oklch, var(--panel) 60%, transparent); }
+.sponsor-note { margin: 6px 0 10px; font-size: 13px; color: var(--ink2); }
 .sponsor-card-label { font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink2); }
 .sponsor-card-link { display: grid; gap: 8px; text-decoration: none; color: var(--ink); }
 .sponsor-card-logo { height: 28px; width: auto; justify-self: start; }

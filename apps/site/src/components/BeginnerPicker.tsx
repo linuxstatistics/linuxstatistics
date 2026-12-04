@@ -8,6 +8,7 @@ import { hardwareRisks } from "../lib/hardware-notes";
 import { QuizCountNote } from "./QuizCountNote";
 import { SwitchReport } from "./SwitchReport";
 import { InlineEmail, QUIZ_EMAIL } from "./InlineEmail";
+import { SponsorNote } from "./SponsorNote";
 import { beginnerCode } from "../lib/quiz-count";
 
 /** Short flow is independent of the detailed quiz's append-only share codes. */
@@ -101,6 +102,7 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
         <section aria-label="Your starting point">
           <h2 ref={heading} tabIndex={-1}>{result.kind === "recommendation" ? <>A good place to start: <a href={`/switch/getting-started/?distro=${result.slug}`}>{name}</a></> : result.title}</h2>
           {profile && <p>{profile.blurb}</p>}
+          {result.kind === "recommendation" && <SponsorNote slug={result.slug} />}
           {result.kind === "recommendation" && <ul className="beginner-reasons">{result.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
           <p className="beginner-caveat">{result.caveat}</p>
           {result.kind === "recommendation" && <HardwareNotes risks={hardwareRisks({ gpu: answers.gpu, intelMac: answers.machine === "intel-mac" })} bazzite={result.slug === "bazzite"} />}

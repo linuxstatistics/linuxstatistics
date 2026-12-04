@@ -11,6 +11,11 @@ export interface Sponsor {
   startsOn?: string;
   /** Last day of the paid term, YYYY-MM-DD (UTC), inclusive. Omit for open-ended. */
   endsOn?: string;
+  /**
+   * Our slugs of listed distros this sponsor makes (e.g. a hardware maker's own distro).
+   * Their results then carry a "<Sponsor>, a sponsor, makes this distro." note (C-05, DEC-0037).
+   */
+  makesDistros?: string[];
 }
 
 /**
@@ -47,6 +52,14 @@ export function activeSponsors(all: Sponsor[], now: Date = new Date()) {
 
 /** Sponsors to show at build time; expired terms fall back to the house ads. */
 export const sponsors = activeSponsors(configuredSponsors);
+
+/**
+ * The active sponsor (any tier) that makes the distro `slug`, or null. Pass `all`/`now`
+ * in tests; pages and islands use the configured list and the current date.
+ */
+export function sponsorMakingDistro(slug: string, all: Sponsor[] = configuredSponsors, now: Date = new Date()): Sponsor | null {
+  return all.find((s) => sponsorIsActive(s, now) && s.makesDistros?.includes(slug)) ?? null;
+}
 
 /** The headline sponsor (sidebar card everywhere and the footer slot), or null. */
 export const sponsor: Sponsor | null = sponsors.headline;
