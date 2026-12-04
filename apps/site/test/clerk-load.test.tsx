@@ -192,3 +192,32 @@ test("opening the sign-in box marks the tab so the next page finishes the sign-i
   expect(await next.mod.authHeaders()).toEqual({ Authorization: "Bearer tok" });
   expect(sessionStorage.getItem("ls_auth_pending")).toBeNull();
 });
+
+test("a lapsed admin page is retried once for a signed-in visitor, and never for anyone else", async () => {
+  const reload = vi.fn();
+  Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, reload, pathname: "/admin/ratings/", search: "", href: "http://localhost/admin/ratings/" } });
+  try {
+    // No hint: nothing loads, no reload.
+    const anon = await setup({ session: { id: "s1", getToken: async () => "tok" } });
+    expect(await anon.mod.retryProtectedPage("/admin/ratings/")).toBe(false);
+    expect(loadClerkJSScript).not.toHaveBeenCalled();
+
+    localStorage.setItem("ls_auth", "1");
+    const admin = await setup({ session: { id: "s1", getToken: async () => "tok" } });
+    expect(await admin.mod.retryProtectedPage("/distro/mint/")).toBe(false);
+    expect(await admin.mod.retryProtectedPage("/admin/ratings/")).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+    // Straight after, the same path is a real 404: no loop.
+    expect(await admin.mod.retryProtectedPage("/admin/ratings/")).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    // Hint set but Clerk has no session: no reload.
+    sessionStorage.clear();
+    delete (window as Win).Clerk;
+    const stale = await setup({ session: null });
+    expect(await stale.mod.retryProtectedPage("/admin/ratings/")).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

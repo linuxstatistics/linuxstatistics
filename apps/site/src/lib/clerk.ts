@@ -129,3 +129,42 @@ export async function authHeaders(): Promise<Record<string, string>> {
   const token = await clerk?.session?.getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
+
+/**
+ * Ask Clerk for a current session token before a full page navigation to a page the
+ * server protects. Fetching one also renews Clerk's session cookie, which is all a
+ * navigation can carry.
+ */
+export async function refreshClerkSession(): Promise<void> {
+  if (!CLERK_ON) return;
+  try {
+    await (clerkIfLoaded() ?? (await loadClerk()))?.session?.getToken();
+  } catch {
+    /* the navigation goes ahead; the server decides */
+  }
+}
+
+const RETRY_KEY = "ls_admin_retry";
+const RETRY_GAP_MS = 15_000;
+
+/**
+ * The server answers a protected page with the normal 404 when Clerk's short-lived
+ * session cookie has lapsed (a reload, a bookmark, a tab left in the background).
+ * For a visitor who was signed in, renew the session and load the page once more.
+ * At most one retry per path every 15 seconds, so a real 404 stays a 404.
+ * Returns true when a reload was started.
+ */
+export async function retryProtectedPage(path = window.location.pathname): Promise<boolean> {
+  if (!CLERK_ON || !hasAuthHint() || !(path === "/admin" || path.startsWith("/admin/"))) return false;
+  try {
+    const last = JSON.parse(sessionStorage.getItem(RETRY_KEY) ?? "null") as { path: string; at: number } | null;
+    if (last && last.path === path && Date.now() - last.at < RETRY_GAP_MS) return false;
+    const clerk = clerkIfLoaded() ?? (await loadClerk());
+    if (!(await clerk?.session?.getToken())) return false;
+    sessionStorage.setItem(RETRY_KEY, JSON.stringify({ path, at: Date.now() }));
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}

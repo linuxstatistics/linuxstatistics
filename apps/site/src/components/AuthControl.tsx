@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMe, useProviders, logout, devLogin } from "../api";
 import { AuthSkeleton } from "./Skeleton";
 import { rememberAuth } from "../lib/auth-hint";
-import { CLERK_ON, clerkSignOut, loadClerk, onClerkSession, openClerkSignIn, shouldLoadClerk } from "../lib/clerk";
+import { CLERK_ON, clerkSignOut, loadClerk, onClerkSession, openClerkSignIn, refreshClerkSession, shouldLoadClerk } from "../lib/clerk";
 
 export function AuthControl() {
   const { data: me, isPending: mePending } = useMe();
@@ -154,7 +154,17 @@ function AccountMenu({
           </div>
           {me.role === "admin" && (
             <>
-              <a role="menuitem" className="signin-option" href="/admin/">
+              <a
+                role="menuitem"
+                className="signin-option"
+                href="/admin/"
+                onClick={async (e) => {
+                  if (!CLERK_ON || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  await refreshClerkSession();
+                  window.location.assign("/admin/");
+                }}
+              >
                 Admin
               </a>
             </>

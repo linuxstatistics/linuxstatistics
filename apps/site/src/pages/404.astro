@@ -8,3 +8,9 @@ import Base from "../layouts/Base.astro";
     <p class="lede">That page doesn't exist. <a href="/">Back to the rankings</a>.</p>
   </div>
 </Base>
+
+<script>
+  import { retryProtectedPage } from "../lib/clerk";
+  // A signed-in admin whose session cookie lapsed lands here: renew it and try once.
+  void retryProtectedPage();
+</script>

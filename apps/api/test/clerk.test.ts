@@ -152,3 +152,49 @@ test("a profile with no name gets a neutral handle, never the email", async () =
   const user = await clerkUser(db, bearer("t8"), deps);
   expect(user?.username).toBe("user-abcd");
 });
+
+const cookieReq = (method: string, cookie: string) => ({ method, headers: { cookie } }) as never;
+
+test("a GET with Clerk's session cookie is authenticated; other cookies and bad values are not", async () => {
+  const { deps } = makeDeps({ cookietok: "user_9" });
+  expect((await clerkUser(db, cookieReq("GET", "a=b; __session=cookietok"), deps))?.providerUserId).toBe("user_9");
+  expect((await clerkUser(db, cookieReq("GET", "__session_ab12=cookietok"), deps))?.providerUserId).toBe("user_9");
+  expect((await clerkUser(db, cookieReq("GET", "__session=stale; __session_ab12=cookietok"), deps))?.providerUserId).toBe("user_9");
+  expect((await clerkUser(db, cookieReq("HEAD", "__session=cookietok"), deps))?.providerUserId).toBe("user_9");
+  expect(await clerkUser(db, cookieReq("GET", "__session=wrong"), deps)).toBeNull();
+  expect(await clerkUser(db, cookieReq("GET", "session=cookietok; x__session=cookietok"), deps)).toBeNull();
+});
+
+test("the session cookie never authenticates a write", async () => {
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+    const { deps, verify } = makeDeps({ cookietok: "user_9" });
+    expect(await clerkUser(db, cookieReq(method, "__session=cookietok"), deps)).toBeNull();
+    expect(verify).not.toHaveBeenCalled();
+  }
+});
+
+test("an Authorization header wins over the cookie", async () => {
+  const { deps } = makeDeps({ headertok: "user_10", cookietok: "user_9" });
+  const req = { method: "GET", headers: { authorization: "Bearer headertok", cookie: "__session=cookietok" } } as never;
+  expect((await clerkUser(db, req, deps))?.providerUserId).toBe("user_10");
+});
+
+test("cookie tokens get the same origin check, and production without WEB_ORIGIN refuses them", async () => {
+  process.env.WEB_ORIGIN = "https://example.test";
+  try {
+    const { deps, verify } = makeDeps({ cookietok: "user_9" });
+    await clerkUser(db, cookieReq("GET", "__session=cookietok"), deps);
+    expect(verify).toHaveBeenCalledWith("cookietok", { secretKey: "sk_test_x", authorizedParties: ["https://example.test"] });
+  } finally {
+    delete process.env.WEB_ORIGIN;
+  }
+  const before = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  try {
+    const { deps, verify } = makeDeps({ cookietok: "user_9" });
+    expect(await clerkUser(db, cookieReq("GET", "__session=cookietok"), deps)).toBeNull();
+    expect(verify).not.toHaveBeenCalled();
+  } finally {
+    process.env.NODE_ENV = before;
+  }
+});

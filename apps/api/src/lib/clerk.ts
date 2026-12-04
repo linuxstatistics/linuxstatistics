@@ -11,6 +11,25 @@ function bearer(req: FastifyRequest): string | null {
   return h?.startsWith("Bearer ") ? h.slice(7).trim() || null : null;
 }
 
+/**
+ * Session tokens from Clerk's own `__session` cookie (plain or suffixed), which its
+ * browser SDK keeps fresh while a signed-in page is open. Read only for GET and HEAD:
+ * a page navigation can't send an Authorization header, and writes must not be
+ * authenticated by a cookie the browser attaches on its own.
+ */
+function cookieTokens(req: FastifyRequest): string[] {
+  if (req.method !== "GET" && req.method !== "HEAD") return [];
+  const out: string[] = [];
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const i = part.indexOf("=");
+    if (i <= 0) continue;
+    const name = part.slice(0, i).trim();
+    const value = part.slice(i + 1).trim();
+    if (value && (name === "__session" || name.startsWith("__session_"))) out.push(value);
+  }
+  return out;
+}
+
 /** Profile fields read from Clerk the first time a user is seen. */
 export interface ClerkProfile {
   username: string | null;
@@ -49,8 +68,9 @@ export const defaultClerkDeps: ClerkDeps = {
 };
 
 /**
- * The user behind a Clerk session token, or null. The token is checked on every
- * request; the first time a Clerk user is seen, their profile is read from Clerk
+ * The user behind a Clerk session token, or null. The token comes from the
+ * Authorization header, or for GET and HEAD from Clerk's `__session` cookie, and is
+ * checked on every request; the first time a Clerk user is seen, their profile is read from Clerk
  * and stored as a `clerk` account keyed by the Clerk user id.
  */
 export async function clerkUser(
@@ -59,17 +79,22 @@ export async function clerkUser(
   deps: ClerkDeps = defaultClerkDeps,
 ): Promise<UserRow | null> {
   const secretKey = process.env.CLERK_SECRET_KEY;
-  const token = bearer(req);
-  if (!secretKey || !token) return null;
+  const header = bearer(req);
+  const tokens = header ? [header] : cookieTokens(req);
+  if (!secretKey || tokens.length === 0) return null;
   // Tokens are only accepted for this site's origin. Production without WEB_ORIGIN accepts none.
   const origin = process.env.WEB_ORIGIN?.replace(/\/+$/, "");
   if (!origin && process.env.NODE_ENV === "production") return null;
-  let sub: string;
-  try {
-    sub = await deps.verify(token, { secretKey, ...(origin ? { authorizedParties: [origin] } : {}) });
-  } catch {
-    return null;
+  let sub: string | null = null;
+  for (const token of tokens) {
+    try {
+      sub = await deps.verify(token, { secretKey, ...(origin ? { authorizedParties: [origin] } : {}) });
+      break;
+    } catch {
+      /* try the next candidate */
+    }
   }
+  if (!sub) return null;
   const known = await findUserByIdentity(db, "clerk", sub);
   if (known) return withAdminRole(db, known);
 
