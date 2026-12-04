@@ -1,0 +1,50 @@
+---
+import Base from "../../layouts/Base.astro";
+import { BILLING_PORTAL_URL, CONTACT, SOURCE_URL } from "../../config/site";
+
+const ext = { target: "_blank", "aria-describedby": "new-tab-description", title: "Opens in a new tab", rel: "noopener noreferrer" };
+const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURIComponent(subject)}`;
+---
+
+<Base
+  title="Contact LinuxStatistics"
+  description="How to reach LinuxStatistics: fix wrong data, get help with your account or a sponsorship payment, send a privacy request or a press question."
+>
+  <article class="page prose legal contact-page">
+    <h1>Contact</h1>
+    <p class="lede">Pick what you need below. Everything else goes to <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a>; we usually reply within two working days.</p>
+
+    <section aria-labelledby="contact-data">
+      <h2 id="contact-data">Wrong data or a missing distro</h2>
+      <p>Use the <a href="/suggest/?kind=correction">suggestion form</a> to report a wrong fact, an outdated date or a telemetry detail that's changed, or to <a href="/suggest/">suggest a distro</a> we don't track. Fixes to how the site works are welcome as issues on <a href={`${SOURCE_URL}/issues`} {...ext}>GitHub</a>.</p>
+    </section>
+
+    <section aria-labelledby="contact-account">
+      <h2 id="contact-account">Your account and ratings</h2>
+      <p>Trouble signing in or a rating that didn't save: email <a href={mail("Account")}>{CONTACT.general}</a> from the address you sign in with. To delete your account, write to <a href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</a>; deleting an account removes its ratings and reviews.</p>
+    </section>
+
+    <section aria-labelledby="contact-billing">
+      <h2 id="contact-billing">Sponsorships and billing</h2>
+      {BILLING_PORTAL_URL ? (
+        <>
+          <p>To cancel, change your card or download invoices, sign in to the billing portal with the email you paid with. Payments are handled by Stripe.</p>
+          <p><a class="cta" href={BILLING_PORTAL_URL}>Manage your sponsorship</a></p>
+        </>
+      ) : (
+        <p>To cancel, change your card or get an invoice, email <a href={mail("Billing")}>{CONTACT.general}</a> from the address you paid with. Payments are handled by Stripe.</p>
+      )}
+      <p>To change your logo, link or line, reply to your receipt or email <a href={mail("Sponsor placement")}>{CONTACT.general}</a>; changes go live within two working days. Interested in sponsoring? See the <a href="/sponsors/">sponsors page</a>.</p>
+    </section>
+
+    <section aria-labelledby="contact-privacy">
+      <h2 id="contact-privacy">Privacy requests</h2>
+      <p>To see, correct or delete data we hold about you, or to unsubscribe from the monthly email, write to <a href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</a>. Every email we send also has an unsubscribe link. What we collect is in our <a href="/privacy/">privacy policy</a>.</p>
+    </section>
+
+    <section aria-labelledby="contact-press">
+      <h2 id="contact-press">Press and partnerships</h2>
+      <p>Logos, colours and a short description are in the <a href="/press/">press kit</a>. For interviews, data questions or partnerships, email <a href={mail("Press")}>{CONTACT.general}</a>.</p>
+    </section>
+  </article>
+</Base>

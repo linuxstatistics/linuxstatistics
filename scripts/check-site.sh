@@ -86,6 +86,8 @@ grep -q '<loc>https://[^<]*/articles/how-we-rank-distros/</loc><lastmod>[0-9]' "
 check robots.txt 'Disallow: /lists/' "robots.txt disallows /lists/"
 # Vercel 301s every extensionless path to its slash URL (scripts/vercel-build.mjs), so no file may lack an extension.
 if find "$DIST" -type f ! -name '*.*' | grep -q .; then echo "FAIL: extensionless file in the build (would be redirected): $(find "$DIST" -type f ! -name '*.*' | head -3 | tr '\n' ' ')"; fail=1; else echo "ok:   no extensionless files in the build"; fi
+# Stripe and the footer send people to /contact/, so it must exist and name the support address.
+check contact/index.html 'mailto:hello@linuxstatistics.com?subject=Account' "contact page names the support address"
 # The any-pair compare view (/compare/?a=…&b=…) duplicates the prerendered pairs.
 check robots.txt 'Disallow: /compare/?' "robots.txt disallows compare query URLs"
 # Search-result lengths (Bing flags long titles and long or short descriptions). Limits in scripts/check-meta.py.

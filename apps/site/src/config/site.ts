@@ -7,6 +7,13 @@ export const CONTACT = {
   privacy: "privacy@linuxstatistics.com",
 };
 
+/**
+ * Stripe customer portal login link (https://billing.stripe.com/p/login/...): sponsors cancel,
+ * change their card or download invoices there. Empty hides the button on /contact/.
+ * TODO(owner): paste the link from Stripe → Settings → Billing → Customer portal → Login link.
+ */
+export const BILLING_PORTAL_URL = "";
+
 export const SOURCE_URL = "https://github.com/linuxstatistics/linuxstatistics";
 
 /** Official accounts: footer, search menu "Follow" group and Organization sameAs. Mastodon links carry rel="me". */

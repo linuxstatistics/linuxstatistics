@@ -46,6 +46,7 @@ export const PAGE_COMMANDS: PageCommand[] = [
   { section: "About", href: "/suggest/", label: "Suggest a distro or fix", keywords: "add correction feedback" },
   { section: "About", href: "/sponsors/", label: "Sponsors", keywords: "advertise sponsor" },
   { section: "About", href: "/press/", label: "Press kit", keywords: "logo brand media" },
+  { section: "About", href: "/contact/", label: "Contact", keywords: "email support help billing account delete privacy press" },
   { section: "About", href: "/privacy/", label: "Privacy", keywords: "data cookies" },
   { section: "About", href: "/terms/", label: "Terms and rules", keywords: "rules" },
 ];

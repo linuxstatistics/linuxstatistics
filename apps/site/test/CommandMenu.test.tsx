@@ -55,7 +55,8 @@ test("pages are listed section by section, each section once", () => {
 });
 
 test("typed results keep the section headers", () => {
-  expect(groupCommands(searchCommands("support", items)).map((g) => g.label)).toEqual(["Reference"]);
+  // "support" finds Support dates (Reference) and Contact (About), each under its own header.
+  expect(groupCommands(searchCommands("support", items)).map((g) => g.label)).toEqual(["Reference", "About"]);
 });
 
 test("every page command points at a site path", () => {

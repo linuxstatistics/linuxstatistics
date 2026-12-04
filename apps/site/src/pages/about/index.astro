@@ -79,11 +79,6 @@ const count = (await loadDistros()).length;
     <p>LinuxStatistics is run by {OPERATOR.name} in the {OPERATOR.country}.</p>
 
     <h2>Contact</h2>
-    <ul>
-      <li>Missing distro or wrong information: the <a href="/suggest/">suggestion form</a></li>
-      <li>General questions: <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a></li>
-      <li>Sponsorship: <a href={`mailto:${CONTACT.sponsor}`}>{CONTACT.sponsor}</a></li>
-      <li>Privacy requests: <a href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</a></li>
-    </ul>
+    <p>Data fixes, account and billing help, privacy requests and press: see <a href="/contact/">Contact</a>, or email <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a>.</p>
   </article>
 </Base>
