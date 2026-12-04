@@ -68,6 +68,10 @@ test("a failed save shows an alert, and a 401 asks the user to sign in again", (
   expect(screen.getByRole("alert")).toHaveTextContent("Couldn't save. Please try again.");
   rerender(<RatingWidget me={me} mine={null} onSave={vi.fn()} onDelete={vi.fn()} saveError={{ status: 401 }} />);
   expect(screen.getByRole("alert")).toHaveTextContent("Please sign in again.");
+  rerender(<RatingWidget me={me} mine={null} onSave={vi.fn()} onDelete={vi.fn()} saveError={{ status: 429 }} />);
+  expect(screen.getByRole("alert")).toHaveTextContent(/wait a minute/);
+  rerender(<RatingWidget me={me} mine={null} onSave={vi.fn()} onDelete={vi.fn()} saveError={{ status: 403 }} />);
+  expect(screen.getByRole("alert")).toHaveTextContent(/too new to rate/);
 });
 
 test("the error clears once a save succeeds", () => {

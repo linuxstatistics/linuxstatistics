@@ -124,7 +124,13 @@ export function RatingWidget({
       </div>
       {saveError && !showConfirm && (
         <p className="rating-error" role="alert">
-          {saveError.status === 401 ? "Please sign in again." : "Couldn't save. Please try again."}
+          {saveError.status === 401
+            ? "Please sign in again."
+            : saveError.status === 429
+              ? "Too many saves in a short time. Please wait a minute and try again."
+              : saveError.status === 403
+                ? "Your account is too new to rate yet. Accounts can rate 30 days after they were created."
+                : "Couldn't save. Please try again."}
         </p>
       )}
       {showConfirm && (

@@ -195,6 +195,7 @@ test("opening the sign-in box marks the tab so the next page finishes the sign-i
 
 test("a lapsed admin page is retried once for a signed-in visitor, and never for anyone else", async () => {
   const reload = vi.fn();
+  const realLocation = Object.getOwnPropertyDescriptor(window, "location")!;
   Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, reload, pathname: "/admin/ratings/", search: "", href: "http://localhost/admin/ratings/" } });
   try {
     // No hint: nothing loads, no reload.
@@ -218,6 +219,7 @@ test("a lapsed admin page is retried once for a signed-in visitor, and never for
     expect(await stale.mod.retryProtectedPage("/admin/ratings/")).toBe(false);
     expect(reload).toHaveBeenCalledTimes(1);
   } finally {
+    Object.defineProperty(window, "location", realLocation);
     window.history.replaceState(null, "", "/");
   }
 });
