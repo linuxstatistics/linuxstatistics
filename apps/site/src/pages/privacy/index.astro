@@ -13,7 +13,7 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
 >
   <article class="page prose legal">
     <h1>Privacy policy</h1>
-    <p class="lede">Short version: {ethicalAds.enabled ? "contextual ads with no tracking" : "no ads"}, no tracking cookies, no selling data. We store only what we need to run sign-in, ratings and the monthly email, plus anonymous counts of quizzes and switches that you can opt out of.</p>
+    <p class="lede">Short version: {ethicalAds.enabled ? "contextual ads with no tracking" : "no ads"}, no tracking cookies, no selling data. We store only what we need to run sign-in, ratings, the monthly email and sponsorships, plus anonymous counts of quizzes and switches that you can opt out of.</p>
     <p class="legal-meta">Last updated {updated}. Operator: {OPERATOR.name}, {OPERATOR.country}. Contact: <a href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</a>.</p>
 
     <h2>If you just browse</h2>
@@ -115,6 +115,7 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
     <ul>
       <li><strong>Sign-in, ratings and reviews:</strong> to provide the service you asked for.</li>
       <li><strong>Email:</strong> your consent, which you can withdraw at any time.</li>
+      <li><strong>Payments:</strong> to deliver the sponsorship you paid for, and keeping payment records because tax law requires it.</li>
       <li><strong>Security logs and abuse prevention:</strong> our legitimate interest in keeping the site working and fair.</li>
       <li><strong>Quiz and "helped me switch" counts:</strong> our legitimate interest in improving the quiz and publishing figures about switching to Linux. Nothing stored identifies you, and you can opt out.</li>
       {analytics.enabled && <li><strong>Page-view counts and load timings:</strong> our legitimate interest in knowing which pages people use and how fast they load, so we can improve the site.</li>}
@@ -126,6 +127,8 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
       <li><strong>Neon</strong>, which hosts the database.</li>
       <li><strong>Resend</strong>, our email delivery service, only for subscribers: it sends the confirmation and the report and keeps the subscriber list.</li>
       <li><strong>Clerk</strong>, which runs sign-in and holds the email address and sign-in method of everyone who has an account.</li>
+      <li><strong>Stripe</strong>, which processes sponsorship payments. If you pay, Stripe collects your name, email, billing address and card details under its own privacy policy. We see your name, email, billing address, what you bought, the company name and link you enter, and your card's brand and last four digits, never your full card number.</li>
+      <li><strong>Ko-fi</strong> and <strong>GitHub Sponsors</strong>, if you tip or sponsor through them. They handle the payment and share your name or username with us, and usually your email and any message you add.</li>
     </ul>
     <p>We don't sell, rent or share your data for advertising. Some of these providers are in the United States; where the law requires, transfers are covered by their standard data-protection terms.</p>
 
@@ -135,13 +138,14 @@ const updated = new Date(`${POLICIES_UPDATED}T00:00:00Z`).toLocaleDateString("en
       <li>Email address: until you unsubscribe. Unconfirmed addresses: 7 days. After unsubscribing: only the address and the dates, so we don't email it again, until you ask us to delete it.</li>
       <li>Anonymous counts (page views, quizzes, fit votes, "helped me switch"): kept, because they can't be linked to you.</li>
       <li>Server logs: up to 30 days. Database backups: up to 30 days.</li>
+      <li>Payment records: as long as tax and accounting law requires.</li>
     </ul>
 
     <h2>Your rights</h2>
     <p>
       You can ask to see, correct, export or delete your data, or object to how we use it, by emailing{" "}
       <a href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</a>. We reply within 30 days. Deleting your account removes your
-      ratings, reviews and "I use this" marks. If you're in the EU or UK you can also complain to your data protection authority;
+      ratings, reviews and "I use this" marks. Payment records are the exception: we keep those as long as tax law requires. If you're in the EU or UK you can also complain to your data protection authority;
       California and other US state residents have similar rights, and we don't sell or share personal information.
     </p>
 
