@@ -18,7 +18,7 @@ export interface CryptoAddress {
 
 export const SUPPORT_LINKS: SupportLink[] = [
   { name: "GitHub Sponsors", href: "", note: "monthly or one-off, no fees" },
-  { name: "Ko-fi", href: "", note: "one-off tip" },
+  { name: "Ko-fi", href: "https://ko-fi.com/linuxstatistics", note: "one-off tip" },
   { name: "Patreon", href: "", note: "monthly" },
   { name: "PayPal", href: "", note: "one-off" },
 ].filter((l) => l.href);

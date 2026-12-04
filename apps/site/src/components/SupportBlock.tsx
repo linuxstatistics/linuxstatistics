@@ -34,7 +34,7 @@ export function SupportBlock({ links, crypto }: { links: SupportLink[]; crypto: 
   const [showCrypto, setShowCrypto] = useState(false);
   return (
     <div className="support-block">
-      <p>LinuxStatistics is independent and ad-free. Tips pay for hosting and data.</p>
+      <p>LinuxStatistics is independent and reader-supported. Tips pay for hosting and data.</p>
       {links.length > 0 && (
         <ul className="support-links">
           {links.map((l) => (
