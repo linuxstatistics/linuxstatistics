@@ -179,11 +179,15 @@ async function main() {
       { src: "^/blog(?:/(.*))?$", status: 301, headers: { Location: "/articles/$1" } },
       // Admin pages: only through the function (admins get the page, everyone else the 404).
       { src: "^/admin(?:/.*)?$", headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" }, dest: "/api" },
+      // Page URLs without a trailing slash (e.g. /rising) move to the slash URL, so search engines
+      // see one address per page; Vercel keeps the query string. It must run before the filesystem
+      // step, which would otherwise serve the directory's index.html at both URLs. The build output
+      // has no extensionless files (check-site.sh enforces it); the function and Vercel's own paths
+      // are left alone. Backslashes and percent-escapes never match, so the Location can't be
+      // turned into another host.
+      { src: "^/(?!api(?:/|$)|_vercel/|_astro/|\\.well-known/)((?:[^/\\\\%]+/)*[^/.\\\\%]+)$", status: 301, headers: { Location: "/$1/" } },
       { handle: "filesystem" },
       { src: "^/api/.*$", dest: "/api" },
-      // Extensionless paths that are not a file (e.g. /rising) move to the trailing-slash URL,
-      // so search engines see one address per page. Unknown paths then get the 404 page there.
-      { src: "^/((?:[^/]+/)*[^/.]+)$", status: 301, headers: { Location: "/$1/" } },
       // Directory pages with a dot in the last segment still serve their index.html.
       { src: "^/(.*[^/])$", dest: "/$1/index.html", check: true },
       { handle: "error" },
