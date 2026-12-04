@@ -10,7 +10,14 @@ import { RankDifference } from "./RankDifference";
 /** Historical change in this ranking window, distinct from the 1-month comparison. */
 function Trend({ value }: { value: number | null }) {
   if (value == null) return <span className="trend flat">No data</span>;
-  if (value === 0) return <span className="trend flat">No change</span>;
+  if (value === 0) {
+    return (
+      <span className="trend flat">
+        <span aria-hidden="true">– 0</span>
+        <span className="visually-hidden">No change</span>
+      </span>
+    );
+  }
   return <span className={`trend ${value > 0 ? "up" : "down"}`}>{`${value > 0 ? "▲" : "▼"} ${Math.abs(value)}`}</span>;
 }
 

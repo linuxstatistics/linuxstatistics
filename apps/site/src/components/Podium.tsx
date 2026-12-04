@@ -10,7 +10,6 @@ import { RankDifference } from "./RankDifference";
  */
 export function Podium({ items }: { items: DistroListItem[] }) {
   const top = topRanked(items, 3);
-  const max = Math.max(1, ...top.map((d) => d.hitsPerDay ?? 0));
   const valueLabel = RANK_VALUE_LABEL[RANK_SOURCE].toLowerCase();
   return (
     <ol className="podium" role="list" aria-label="Top 3 distros">
@@ -29,7 +28,6 @@ export function Podium({ items }: { items: DistroListItem[] }) {
                 <RankDifference value={d.rank1mDelta} />
               </span>
             </span>
-            <i className="pb" aria-hidden="true" style={{ width: `${(((d.hitsPerDay ?? 0) / max) * 100).toFixed(0)}%` }} />
           </a>
         </li>
       ))}
