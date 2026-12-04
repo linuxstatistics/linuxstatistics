@@ -1118,6 +1118,9 @@ html.cmdk-open { overflow: hidden; }
 .sponsors-page .tier-includes li::marker { color: var(--accent); }
 .sponsors-page .tier-main .tier-includes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 .sponsors-page .tier-note { margin: 4px 0 0; font-size: 14px; color: var(--ink2); }
+.sponsors-page .tier-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0 0; }
+.sponsors-page .tier-buy .cta { margin-top: 0; }
+.sponsors-page .tier-buy span { font-size: 14px; color: var(--ink2); }
 .sponsors-page .tiers-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; max-width: 760px; }
 .sponsors-page .tiers-cta .cta { margin-top: 0; }
 .sponsors-page .tiers-cta span { font-size: 14px; color: var(--ink2); }

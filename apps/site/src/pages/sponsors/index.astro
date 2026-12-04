@@ -22,6 +22,7 @@ function status(t: SponsorTierInfo): { text: string; tone: "open" | "later" | "t
   const booked = t.id === "headline" ? sponsors.headline : sponsors.guide;
   return booked ? { text: "Taken", tone: "taken" } : { text: "Available", tone: "open" };
 }
+const supporterBuy = offer.tiers.some((t) => t.id === "supporter" && (t as SponsorTierInfo).checkout?.href);
 const slotsText = (t: SponsorTierInfo) => (t.slots === 1 ? "One sponsor at a time" : `Up to ${t.slots} sponsors`);
 const hasFigures = mediaKit.period != null && (mediaKit.monthlyVisitors != null || mediaKit.monthlyPageViews != null);
 const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring LinuxStatistics")}`;
@@ -51,6 +52,12 @@ const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring
             <ul class="tier-includes">
               {t.includes.map((i) => <li>{i}</li>)}
             </ul>
+            {s.tone === "open" && t.checkout?.href && (
+              <p class="tier-buy">
+                <a class="cta" href={t.checkout.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Become a {t.name.toLowerCase()}</a>
+                <span>{t.checkout.price}, billed by Stripe. Cancel any time; your logo stays up until the paid term ends.</span>
+              </p>
+            )}
             {s.tone === "later" && t.opensAtMonthlyVisitors != null && (
               <p class="tier-note">On sale once the site reaches about {fmt(t.opensAtMonthlyVisitors)} visitors a month. Ask and we'll tell you when it opens.</p>
             )}
@@ -65,8 +72,9 @@ const mail = `mailto:${CONTACT.sponsor}?subject=${encodeURIComponent("Sponsoring
 
     <h2>How it works</h2>
     <ul>
-      <li>{offer.minimumMonths}-month minimum, then month to month. Placements switch off by themselves when a term ends unless renewed.</li>
-      <li>Send a logo (SVG or PNG), your name, one line of up to 60 characters and a link. Supporters need only a logo and link. We set it live within two working days.</li>
+      <li>{supporterBuy ? "Headline and Guide: " : ""}{offer.minimumMonths}-month minimum, then month to month. Placements switch off by themselves when a term ends unless renewed.</li>
+      {supporterBuy && <li>Supporter: billed every 3 months until you cancel, which you can do any time from the <a href="/contact/#contact-billing">billing portal</a>. Your logo stays up until the end of the period you've paid for.</li>}
+      <li>Send a logo (SVG or PNG), your name, one line of up to 60 characters and a link. Supporters need only a logo and link{supporterBuy && <>, emailed to <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a> after you pay</>}. We set it live within two working days.</li>
       <li>Page views for your placement across your term, on request.</li>
     </ul>
 

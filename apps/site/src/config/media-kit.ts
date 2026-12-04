@@ -1,7 +1,8 @@
 /**
  * Public media-kit facts for /sponsors/. Fill the numbers from analytics once
  * the site is live; null hides a row. Round generously (nearest 100 or 1k).
- * Rates are quoted by email, not published here.
+ * Headline and Guide rates are quoted by email; only Supporter has a public price and
+ * Stripe link (`checkout`, DEC-0039).
  */
 export type TierId = "headline" | "guide" | "supporter";
 
@@ -16,6 +17,12 @@ export interface SponsorTierInfo {
   includes: string[];
   /** Visitors per month at which the tier goes on sale; null = on sale now. */
   opensAtMonthlyVisitors: number | null;
+  /**
+   * Self-serve checkout (DEC-0039): a Stripe Payment Link and the price it charges, shown
+   * on /sponsors/ with a button. Omit to keep the tier "Email for rates". Only Supporter
+   * is sold this way; Headline links are sent by email after a quote.
+   */
+  checkout?: { href: string; price: string };
 }
 
 export const mediaKit = {
@@ -61,6 +68,7 @@ export const mediaKit = {
         summary: "Back an independent Linux site and get credited for it.",
         includes: ["Your logo and link in the \"Supported by\" row on every page and on this page"],
         opensAtMonthlyVisitors: null,
+        checkout: { href: "https://buy.stripe.com/fZufZhfXV7jI2rg1UF67S00", price: "$150 every 3 months" },
       },
     ] satisfies SponsorTierInfo[],
   },

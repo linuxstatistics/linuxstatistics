@@ -42,7 +42,7 @@ const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURI
       {BILLING_PORTAL_URL ? (
         <>
           <p>To cancel, change your card or download invoices, sign in to the billing portal with the email you paid with. Payments are handled by Stripe.</p>
-          <p><a class="cta" href={BILLING_PORTAL_URL}>Manage your sponsorship</a></p>
+          <p><a class="cta" href={BILLING_PORTAL_URL} {...ext}>Manage your sponsorship</a></p>
         </>
       ) : (
         <p>To cancel, change your card or get an invoice, email <a href={mail("Billing")}>{CONTACT.general}</a> from the address you paid with. Payments are handled by Stripe.</p>

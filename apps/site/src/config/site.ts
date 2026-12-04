@@ -10,9 +10,8 @@ export const CONTACT = {
 /**
  * Stripe customer portal login link (https://billing.stripe.com/p/login/...): sponsors cancel,
  * change their card or download invoices there. Empty hides the button on /contact/.
- * TODO(owner): paste the link from Stripe → Settings → Billing → Customer portal → Login link.
  */
-export const BILLING_PORTAL_URL = "";
+export const BILLING_PORTAL_URL = "https://billing.stripe.com/p/login/fZufZhfXV7jI2rg1UF67S00";
 
 export const SOURCE_URL = "https://github.com/linuxstatistics/linuxstatistics";
 
