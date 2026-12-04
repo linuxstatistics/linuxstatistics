@@ -1,8 +1,19 @@
 ---
 import Base from "../../layouts/Base.astro";
+import ReferenceSide from "../../components/ReferenceSide.astro";
 import { BILLING_PORTAL_URL, CONTACT, SOURCE_URL } from "../../config/site";
 
 const ext = { target: "_blank", "aria-describedby": "new-tab-description", title: "Opens in a new tab", rel: "noopener noreferrer" };
+const quickAnswers = {
+  title: "Quick answers",
+  items: [
+    { label: "How the ranking works", href: "/about/#ranking" },
+    { label: "How scores work", href: "/about/ratings/" },
+    { label: "What changed and when", href: "/changelog/" },
+    { label: "Privacy policy", href: "/privacy/" },
+    { label: "Terms and community rules", href: "/terms/" },
+  ],
+};
 const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURIComponent(subject)}`;
 ---
 
@@ -10,7 +21,9 @@ const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURI
   title="Contact LinuxStatistics"
   description="How to reach LinuxStatistics: fix wrong data, get help with your account or a sponsorship payment, send a privacy request or a press question."
 >
-  <article class="page prose legal contact-page">
+  <div class="page">
+  <div class="with-side">
+  <article class="with-side-main prose legal contact-page">
     <h1>Contact</h1>
     <p class="lede">Pick what you need below. Everything else goes to <a href={`mailto:${CONTACT.general}`}>{CONTACT.general}</a>; we usually reply within two working days.</p>
 
@@ -47,4 +60,7 @@ const mail = (subject: string) => `mailto:${CONTACT.general}?subject=${encodeURI
       <p>Logos, colours and a short description are in the <a href="/press/">press kit</a>. For interviews, data questions or partnerships, email <a href={mail("Press")}>{CONTACT.general}</a>.</p>
     </section>
   </article>
+  <ReferenceSide sponsorContext="people choosing a Linux distro" links={quickAnswers} quiz />
+  </div>
+  </div>
 </Base>
