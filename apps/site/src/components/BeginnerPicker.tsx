@@ -7,6 +7,7 @@ import { HardwareNotes } from "./HardwareNotes";
 import { hardwareRisks } from "../lib/hardware-notes";
 import { QuizCountNote } from "./QuizCountNote";
 import { SwitchReport } from "./SwitchReport";
+import { InlineEmail, QUIZ_EMAIL } from "./InlineEmail";
 import { beginnerCode } from "../lib/quiz-count";
 
 /** Short flow is independent of the detailed quiz's append-only share codes. */
@@ -123,6 +124,7 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
             <button type="button" onClick={() => navigate(0)}><span className="icon-arrow icon-arrow-left" aria-hidden="true" /> Edit answers</button>
           </p>
           <SwitchReport page="quiz" distros={distros} />
+          <InlineEmail source="quiz" heading="h3" title={QUIZ_EMAIL.title} text={QUIZ_EMAIL.text} />
         </section>
       )}
       <a className="beginner-advanced" href="/pick/?mode=advanced">

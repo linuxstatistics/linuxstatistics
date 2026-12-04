@@ -3,6 +3,7 @@ import "../../../styles-miami.css";
 import Base from "../../../layouts/Base.astro";
 import { MiamiChecker } from "../../../components/MiamiChecker";
 import { Faq } from "../../../components/Faq";
+import { InlineEmail } from "../../../components/InlineEmail";
 import MiamiEntry from "../../../components/MiamiEntry.astro";
 import { faqNode } from "../../../lib/structured-data";
 import { CONTACT } from "../../../config/site";
@@ -81,6 +82,13 @@ const faq = [
           <div class="miami-check">
             <h2>Check your PC</h2>
             <MiamiChecker client:load />
+            <InlineEmail
+              client:visible
+              source="gta-vi"
+              heading="h3"
+              title="Hear when PC news lands"
+              text="Get our monthly Linux report by email. When Rockstar announces a PC version or PC requirements, we'll cover it there, with what it means for Linux. One email a month, no spam."
+            />
           </div>
 
         <aside class="miami-side" aria-label="Status, safety notes and Linux gaming links">

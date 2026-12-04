@@ -5,6 +5,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EmailCapture } from "../src/components/EmailCapture";
+import { InlineEmail } from "../src/components/InlineEmail";
 
 function withClient(ui: ReactNode) {
   const qc = new QueryClient({
@@ -40,4 +41,18 @@ test("an invalid email shows an error and sends no request", async () => {
   expect(input).toHaveAttribute("aria-invalid", "true");
   expect(input).toHaveAttribute("aria-describedby", screen.getByRole("alert").id);
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("an inline form sends its own source and has its own field id", async () => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+  vi.stubGlobal("fetch", fetchMock);
+  const user = userEvent.setup();
+  render(withClient(<><EmailCapture /><InlineEmail source="gta-vi" title="Hear when PC news lands" text="Monthly." /></>));
+  const fields = screen.getAllByRole("textbox");
+  expect(new Set(fields.map((f) => f.id)).size).toBe(fields.length);
+  expect(screen.getByRole("region", { name: "Hear when PC news lands" })).toBeInTheDocument();
+  await user.type(screen.getByLabelText(/monthly LinuxStatistics report/i), "me@example.com");
+  await user.click(screen.getAllByRole("button", { name: /subscribe/i })[1]!);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+  expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ email: "me@example.com", source: "gta-vi" });
 });

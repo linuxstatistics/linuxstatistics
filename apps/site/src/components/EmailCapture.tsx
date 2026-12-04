@@ -1,11 +1,23 @@
 import { useState } from "react";
 import { useEmailSignup } from "../api";
 
-export function EmailCapture() {
+export function EmailCapture({
+  source = "footer",
+  inputId = "email-capture-input",
+  label = "Email for the State of Linux Distros report",
+}: {
+  /** Where the form sits; stored with the signup so placements can be compared. */
+  source?: string;
+  /** Must be unique on the page when there is more than one form. */
+  inputId?: string;
+  /** Accessible name of the email field. */
+  label?: string;
+} = {}) {
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [invalid, setInvalid] = useState(false);
   const signup = useEmailSignup();
+  const msgId = `${inputId}-msg`;
 
   if (signup.isSuccess) {
     return (
@@ -28,20 +40,20 @@ export function EmailCapture() {
       return;
     }
     setInvalid(false);
-    signup.mutate({ email, source: "footer", ...(website ? { website } : {}) });
+    signup.mutate({ email, source, ...(website ? { website } : {}) });
   };
 
   return (
     <form className="email-capture" onSubmit={onSubmit} noValidate>
-      <label htmlFor="email-capture-input" className="visually-hidden">Email for the State of Linux Distros report</label>
+      <label htmlFor={inputId} className="visually-hidden">{label}</label>
       <div className="email-capture-row">
         <input
-          id="email-capture-input"
+          id={inputId}
           type="email"
           placeholder="you@example.com"
           value={email}
           aria-invalid={invalid || undefined}
-          aria-describedby={invalid || signup.isError ? "email-capture-msg" : undefined}
+          aria-describedby={invalid || signup.isError ? msgId : undefined}
           onChange={(e) => { setEmail(e.target.value); setInvalid(false); }}
         />
         <button type="submit" disabled={signup.isPending}>Subscribe</button>
@@ -50,7 +62,7 @@ export function EmailCapture() {
         Website <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </label>
       {(invalid || signup.isError) && (
-        <p id="email-capture-msg" className="email-capture-error" role="alert">
+        <p id={msgId} className="email-capture-error" role="alert">
           <span className="email-capture-error-icon" aria-hidden="true">!</span>
           {invalid ? "That doesn't look like an email address. Check it and try again." : "Something went wrong on our side. Try again in a moment."}
         </p>

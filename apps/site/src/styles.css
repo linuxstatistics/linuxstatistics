@@ -1148,6 +1148,11 @@ html.cmdk-open { overflow: hidden; }
 .email-capture-done-text span { color: var(--ink2); font-size: 13px; }
 @keyframes email-done-in { from { opacity: 0; transform: scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .email-capture-done { animation: none; } }
+/* Signup inside page content (quiz results, GTA VI page); the footer form is styled by its band. */
+.inline-email { display: grid; gap: 8px; margin: 24px 0 0; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.inline-email h2, .inline-email h3 { margin: 0; font-size: 16px; }
+.inline-email > p { margin: 0; color: var(--ink2); font-size: 14px; line-height: 1.45; }
+.inline-email .email-capture input { flex: 1; min-width: 0; }
 
 .loading, .error { color: var(--ink2); font-size: 14px; }
 .error { color: var(--danger); }

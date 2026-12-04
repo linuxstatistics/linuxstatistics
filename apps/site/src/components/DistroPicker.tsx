@@ -11,6 +11,7 @@ import { HardwareNotes } from "./HardwareNotes";
 import { hardwareRisks } from "../lib/hardware-notes";
 import { QuizCountNote } from "./QuizCountNote";
 import { SwitchReport } from "./SwitchReport";
+import { InlineEmail, QUIZ_EMAIL } from "./InlineEmail";
 
 export interface PickerDistro {
   slug: string;
@@ -275,6 +276,7 @@ export function DistroPicker({ distros, staticPairs = [], initialCode }: { distr
           </p>
         )}
         {results.length > 0 && <SwitchReport page="quiz" distros={distros} />}
+        {results.length > 0 && <InlineEmail source="quiz-advanced" heading="h3" title={QUIZ_EMAIL.title} text={QUIZ_EMAIL.text} />}
         <p className="source-note">
           Suggestions come from hand-written profiles of {profiles.length} popular distros, not from your data. Your answers are in this page's link. A finished quiz is counted anonymously (answers and top match, nothing about you) unless you opt out. Try a live USB before installing.
         </p>
