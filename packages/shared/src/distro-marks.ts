@@ -2,7 +2,8 @@
  * Distro logo manifest (identify-only use: small, unmodified marks next to the
  * name). Path data comes from the simple-icons package (CC0-1.0); each mark
  * stays a trademark of its project. `source` is where simple-icons took the
- * mark from. A distro without an entry shows a monogram instead.
+ * mark from, or the project's current copy where that link has died. A distro
+ * without an entry shows a monogram instead.
  */
 export interface DistroMarkEntry {
   /** simple-icons slug */
@@ -24,12 +25,12 @@ export const DISTRO_MARKS: Record<string, DistroMarkEntry> = {
   "artix": { icon: "artixlinux", title: "Artix Linux", hex: "10A0CC", source: "https://gitea.artixlinux.org/artix/artwork/src/commit/256432e3d06b3e9024bfd6912768e80281ea3746/icons/logo-gray.svg" },
   "asahi": { icon: "asahilinux", title: "Asahi Linux", hex: "A61200", source: "https://github.com/AsahiLinux/artwork/blob/292637c9658c1491ddc1128fb6134aec01d904dd/logos/svg/AsahiLinux_logomark_mono.svg" },
   "cachyos": { icon: "cachyos", title: "CachyOS", hex: "00AA88", source: "https://commons.wikimedia.org/wiki/File:CachyOS_Logo.svg" },
-  "centos": { icon: "centos", title: "CentOS", hex: "262577", source: "https://wiki.centos.org/ArtWork/Brand/Logo" },
+  "centos": { icon: "centos", title: "CentOS", hex: "262577", source: "https://gitlab.com/CentOS/artwork/centos-brand" },
   "debian": { icon: "debian", title: "Debian", hex: "A81D33", source: "https://www.debian.org/logos" },
   "deepin": { icon: "deepin", title: "deepin", hex: "007CFF", source: "https://commons.wikimedia.org/wiki/File:Deepin_logo.svg" },
   "devuan": { icon: "devuan", title: "Devuan", hex: "004489", source: "https://git.devuan.org/devuan/documentation/src/commit/f4931e70e17f043c2824d591bba7c7f70ed583b6/art/graphics/logo/devuan-emblem.svg" },
   "elementary": { icon: "elementary", title: "elementary", hex: "64BAFF", source: "https://elementary.io/brand" },
-  "endeavour": { icon: "endeavouros", title: "EndeavourOS", hex: "7F7FFF", source: "https://github.com/endeavouros-team/endeavouros-theming/blob/135f642c980ed8d8fc212783eb478f96226f6c72/endeavouros-logo-text.svg" },
+  "endeavour": { icon: "endeavouros", title: "EndeavourOS", hex: "7F7FFF", source: "https://github.com/endeavouros-team/Branding/blob/9c64d8bc87f921ae0c2851bd8639302693849c2b/icons/endeavouros-logo-text.svg" },
   "fedora": { icon: "fedora", title: "Fedora", hex: "51A2DA", source: "https://docs.fedoraproject.org/en-US/project/brand/" },
   "freebsd": { icon: "freebsd", title: "FreeBSD", hex: "AB2B28", source: "https://www.freebsdfoundation.org/about/project/" },
   "garuda": { icon: "garudalinux", title: "Garuda Linux", hex: "8839EF", source: "https://gitlab.com/garuda-linux/themes-and-settings/artwork/garuda-icons/-/blob/aab26625fe01479ebc3a252103fca723baca9e88/usr/share/icons/garuda/distributor-logo-garuda-outline.svg" },

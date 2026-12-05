@@ -317,10 +317,10 @@ export const TELEMETRY: TelemetryInfo[] = [
   {
     key: "omarchy",
     level: "none",
-    detail: "Omarchy sends no usage data; during setup it asks an Omarchy server to guess your time zone from your network address, and it only uploads logs when you choose to.",
-    source: "https://github.com/basecamp/omarchy/blob/master/install/provisioning/setup-form.sh",
+    detail: "Omarchy sends no usage data. Its setup and the weather widget on the default bar ask an Omarchy server where your network is, for the time zone and forecast; it falls back to Omarchy's time server and uploads logs only when you choose to.",
+    source: "https://github.com/omacom/omarchy/blob/quattro/install/provisioning/setup-form.sh",
     checked: "build",
-    evidence: "basecamp/omarchy (commit 8b6ce31): no pkgstats in install/omarchy-base.packages; repo-wide grep for telemetry/analytics/stats finds none for the OS. install/provisioning/setup-form.sh omarchy_prompt_timezone curls https://geo.omarchy.org/ for a timezone guess; bin/omarchy-weather-location uses the same service. bin/omarchy-debug and omarchy-upload-log upload to logs.omarchy.org only after the user picks 'Upload log'. Updates from pkgs.omarchy.org.",
+    evidence: "omacom/omarchy, formerly basecamp/omarchy (branch quattro, commit 2898423): no pkgstats in install/omarchy-base.packages; repo-wide grep for telemetry/analytics/stats finds none for the OS. install/provisioning/setup-form.sh omarchy_prompt_timezone curls https://geo.omarchy.org/ for a timezone guess; bin/omarchy-weather-location uses the same service, and so does the weather panel (shell/plugins/panels/weather, on the bar by default per manual/05-the-top-bar.md, refreshes on a timer, forecast from wttr.in and open-meteo; off with 'omarchy plugin disable omarchy.weather'). default/systemd/timesyncd.conf.d/10-omarchy.conf sets FallbackNTP=ntp.omarchy.org time.cloudflare.com. The speed test panel (speed.omarchy.org) runs only when started. bin/omarchy-debug and omarchy-upload-log upload to logs.omarchy.org only after the user picks 'Upload log'. Updates from pkgs.omarchy.org.",
   },
   {
     key: "openbsd",
