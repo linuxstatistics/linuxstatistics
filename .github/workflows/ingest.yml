@@ -112,7 +112,16 @@ jobs:
         run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker email-list
 
       - name: Report failed sources
-        if: steps.ingest.outputs.code == '1'
+        if: always() && steps.ingest.outputs.code == '1'
         run: |
           echo "::error::At least one source failed; its last good data was kept. See the Ingest step."
           exit 1
+
+      # A source that has not succeeded within its limit (apps/worker/src/checks/sources.ts)
+      # fails the run, so a skipped or silently failing schedule shows up within days.
+      # Running that source by hand (workflow_dispatch with sources) clears it.
+      - name: Source freshness
+        if: always() && steps.ingest.outputs.code != ''
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker checks --kind sources

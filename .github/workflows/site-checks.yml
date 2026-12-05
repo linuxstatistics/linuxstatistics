@@ -1,0 +1,42 @@
+# Weekly upkeep checks on what the site says: hand-review dates that have grown
+# old, and external links that no longer exist. Reads the repository only; no
+# database and no secrets. A failed run means something needs a look.
+name: site-checks
+
+on:
+  schedule:
+    - cron: "40 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - name: Install
+        run: npx --yes pnpm@12.14.0 install --frozen-lockfile
+
+      - name: Review dates
+        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker checks --kind reviews
+
+      # One GET per link with our bot User-Agent, links on one host a second apart.
+      # Only pages that are gone fail the run; refusals and timeouts are listed.
+      - name: External links
+        if: always()
+        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker checks --kind links
