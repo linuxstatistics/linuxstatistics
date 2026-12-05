@@ -134,7 +134,7 @@ export const APP_ALTERNATIVES: AppAlternative[] = [
   { app: "GOG Galaxy", platform: "windows", category: "Gaming", options: [o("Heroic Games Launcher", "native"), o("Lutris", "native")] },
   { app: "Battle.net, EA app, Ubisoft Connect", platform: "windows", category: "Gaming", options: [o("Lutris", "wine"), o("Through Steam as a non-Steam game", "wine")] },
   { app: "Xbox app, PC Game Pass", platform: "windows", category: "Gaming", options: [o("Xbox Cloud Gaming", "web", "Streams games; needs Game Pass Ultimate."), o("PC Game Pass", "none")] },
-  { app: "Games with kernel anti-cheat", platform: "windows", category: "Gaming", options: [o("Valorant, Fortnite, many competitive shooters", "none", "Blocked by the game's anti-cheat. Check each game on areweanticheatyet.com.")] },
+  { app: "Games with kernel anti-cheat", platform: "windows", category: "Gaming", options: [o("Valorant, Apex Legends, many competitive shooters", "none", "Blocked by the game's anti-cheat. Check each game on areweanticheatyet.com.")] },
   { app: "GeForce NOW", platform: "both", category: "Gaming", options: [o("GeForce NOW", "native")] },
   { app: "Logitech G Hub", platform: "windows", category: "Gaming", options: [o("Piper", "native", "Mouse settings."), o("Solaar", "native", "Logitech receivers and devices.")] },
   { app: "Corsair iCUE, Razer Synapse", platform: "windows", category: "Gaming", options: [o("OpenRGB", "native", "Lighting."), o("OpenRazer + Polychromatic", "native", "Razer devices.")] },

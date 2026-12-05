@@ -56,7 +56,7 @@ export const WHAT_CHANGES: Record<From, ChangeItem[]> = {
   windows: [
     { title: "Installing apps", body: "Apps come from an app store (Software Center, Discover) instead of downloads from websites. Most popular apps are there, including Firefox, Chrome, Steam, Spotify, Zoom and Discord." },
     { title: "Drivers", body: "Most drivers are built in, so there's usually nothing to install. NVIDIA graphics cards may need the NVIDIA driver; distros like Mint, Pop!_OS and Bazzite make that one click or ship it already." },
-    { title: "Gaming", body: "Steam runs most Windows games through Proton. Games with kernel-level anti-cheat (Valorant, Fortnite and many competitive shooters) don't run. Check a game on ProtonDB before you switch." },
+    { title: "Gaming", body: "Steam runs most Windows games through Proton. Some online games, like Valorant, Apex Legends and many competitive shooters, block Linux through their anti-cheat. Check a game on ProtonDB before you switch." },
     { title: "Your files", body: "Linux reads and writes Windows (NTFS) drives and USB sticks. Office files open in LibreOffice or in Microsoft 365 on the web." },
     { title: "Keep Windows as well", body: "You can install Linux next to Windows (dual boot) and choose at start-up. Back up first, and try Linux from a USB stick before you install." },
     { title: "Updates", body: "Updates cover the whole system and your apps at once, and you choose when to install them. Most don't need a restart." },
@@ -77,7 +77,7 @@ export function switchFaq(from: From): QA[] {
       { q: "My PC can't run Windows 11. Can it run Linux?", a: "Almost certainly. Most distros run well on PCs from the last ten years, and light ones like Lubuntu, Xubuntu and MX Linux run on much older machines." },
       { q: "Which Linux is most like Windows?", a: "Linux Mint (Cinnamon desktop), Zorin OS and Kubuntu all have a Start menu, taskbar and system tray in the usual places." },
       { q: "Can I try Linux without removing Windows?", a: "Yes. Write a distro to a USB stick, start the PC from it and try it without installing. You can then install Linux next to Windows and pick one each time you start." },
-      { q: "Will my games work?", a: "Most Steam games do, through Proton. Games with kernel-level anti-cheat, like Valorant and Fortnite, don't. ProtonDB lists reports for each game." },
+      { q: "Will my games work?", a: "Most Steam games do, through Proton. Some online games, like Valorant and Apex Legends, block Linux through their anti-cheat. ProtonDB lists reports for each game." },
     ];
   return [
     { q: "Can I run Linux on an Apple Silicon Mac?", a: "Some Apple Silicon Macs can run Fedora Asahi Remix. Support varies by exact model and feature; check the current Asahi support list before installing. Ordinary Fedora or Mint PC images are not suitable." },

@@ -11,10 +11,10 @@ export const HARDWARE_SOURCES = [
 ];
 
 export const OLD_NVIDIA_NOTE =
-  "NVIDIA's 580 driver is the last to support GTX 900 and GTX 10-series cards (such as the GTX 1050 Ti); newer drivers drop them. Stay on the 580 legacy driver. Rolling-release distros can switch you to a newer driver on update, so check their legacy-driver instructions first. GTX 700-series and older need even older drivers, which most current distros no longer ship.";
+  "NVIDIA's 580 driver is the last to support GTX 900 and GTX 10-series cards (such as the GTX 1050 Ti); newer drivers drop them. Stay on the 580 legacy driver. Rolling-release distros can switch you to a newer driver on update, so check their legacy-driver instructions first. Most GTX 700-series cards and older need even older drivers, which most current distros no longer ship.";
 
 export const OLD_NVIDIA_BAZZITE =
-  "On Bazzite, GTX 900 and 10-series cards need the NVIDIA image without \"-open\"; GTX 700-series and older aren't supported, so consider Linux Mint or Debian instead.";
+  "On Bazzite, GTX 900 and 10-series cards need the NVIDIA image without \"-open\"; most GTX 700-series cards and older aren't supported (the GTX 745, 750 and 750 Ti are covered by its legacy NVIDIA images), so consider Linux Mint or Debian instead.";
 
 export const WIFI_NOTE =
   "Wi-Fi is the most common thing that doesn't work on first boot. Intel chips usually work out of the box; some Broadcom chips and Realtek USB adapters need extra drivers, which distros that ship only free software leave out. Check from a live USB before installing, and keep a network cable or phone USB tethering handy for the install.";
