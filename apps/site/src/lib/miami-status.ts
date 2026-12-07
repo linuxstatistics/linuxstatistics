@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
-export const STATUS_REVIEWED = "2026-12-02";
+export const STATUS_REVIEWED = "2026-12-05";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,20 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-04-third-takedown-round",
+    date: "2026-12-04",
+    track: "community",
+    text: "Press reports a third round of copyright takedown notices from Take-Two, this time aimed at an open-source compatibility layer for running Xbox games on Windows and more than 1,200 copies of it. One outlet puts the running total at about 14,000 removed code projects across the notices. The hosting platform reportedly again found too little to support Take-Two's claim about circumventing protections, but cited other copyright grounds. Take-Two argues that no legitimate copy of the game's console files exists to run, so such tools enable piracy. The layer's developers reportedly say it contains no proprietary Microsoft code. Rockstar still has not announced a PC version.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "XDA Developers",
+      href: "https://www.xda-developers.com/rockstar-gta-6-pc-port-whack-a-mole-continues-as-1200-xbox-compatibility-layer-projects-get-pulled/",
+    },
+    short: "XDA Developers (Dec 4)",
+  },
   {
     id: "press-2026-12-02-commercial-release-wording",
     date: "2026-12-02",
@@ -329,8 +343,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Unofficial community projects",
     state: "Experimental, unverified",
     tone: "unverified",
-    summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that Take-Two has since had thousands of code projects removed in two rounds, including several leading efforts, though some remain online. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
-    evidence: ["press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that Take-Two has since had thousands of code projects removed in three rounds, including several leading efforts and an Xbox compatibility layer, though some remain online. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
+    evidence: ["press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
