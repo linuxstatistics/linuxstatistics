@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
-export const STATUS_REVIEWED = "2026-12-05";
+export const STATUS_REVIEWED = "2026-12-21";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,34 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-14-fake-pc-downloads",
+    date: "2026-12-14",
+    track: "community",
+    text: "Security researchers found malware posing as GTA VI PC installers and unofficial ports. The fake downloads can steal passwords, account sessions, and cryptocurrency wallet data.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "Decrypt",
+      href: "https://decrypt.co/385044/fake-gta-6-pc-ports-are-spreading-crypto-stealing-malware",
+    },
+    short: "Decrypt (Dec 14)",
+  },
+  {
+    id: "press-2026-12-12-story-completion-claim",
+    date: "2026-12-12",
+    track: "community",
+    text: "A player says they finished the single-player story on PC by switching between several unofficial builds. The outlet relays the player's account; it does not verify a complete playthrough on any single build or on Linux.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "VideoCardz",
+      href: "https://videocardz.com/newz/first-pc-gamers-report-finishing-gta-vi-before-official-gta-vi-on-pc",
+    },
+    short: "VideoCardz (Dec 12)",
+  },
   {
     id: "press-2026-12-04-third-takedown-round",
     date: "2026-12-04",
@@ -343,8 +371,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Unofficial community projects",
     state: "Experimental, unverified",
     tone: "unverified",
-    summary: "Press reports that modders have booted a leaked console build on PC, got through its first setup and reached basic visuals at a very poor frame rate, that one effort now draws much of the open world at single-digit frame rates, and that Take-Two has since had thousands of code projects removed in three rounds, including several leading efforts and an Xbox compatibility layer, though some remain online. Several efforts are now reported, mostly from a community tracker and social clips, to run parts of the early game at or near console frame rates (about 25 to 30 frames per second, with single scenes above that), but no stable, complete build is confirmed and the footage so far is mostly single scenes, not busier areas. Linux runs are the projects' own claims.",
-    evidence: ["press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    summary: "Unofficial builds have reportedly run parts of the early game on PC near console frame rates. One player reported finishing the story by switching builds; no single stable, complete build is confirmed. The Linux runs in this ledger are unverified. Take-Two has had thousands of code projects removed, and security researchers have found malware disguised as PC installers.",
+    evidence: ["press-2026-12-14-fake-pc-downloads", "press-2026-12-12-story-completion-claim", "press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
