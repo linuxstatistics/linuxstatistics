@@ -166,7 +166,7 @@ export const DESKTOP_PAGES: DesktopPage[] = [
     slug: "budgie",
     name: "Budgie",
     ids: ["budgie"],
-    summary: "A simple, tidy desktop with one panel and a sidebar for notifications and quick widgets.",
+    summary: "Budgie is a Linux desktop with a classic panel and a Raven sidebar for notifications and widgets. Ubuntu Budgie, Fedora Budgie, and Solus offer it.",
     looks: "Distros choose the layout; many use a top or bottom panel with a menu, pinned apps and the tray. A sidebar called Raven slides in from the edge with notifications, media controls and widgets. You open apps from the Budgie Menu or by search.",
     suits: ["People who want a clean desktop that is easy to learn.", "Users of Ubuntu Budgie, Fedora Budgie or Solus.", "People who want something between GNOME's minimalism and KDE Plasma's many options."],
     notFor: ["You want a project in active feature development: Budgie 10 is in maintenance while Budgie 11 is rewritten.", "You need an X11 session."],
