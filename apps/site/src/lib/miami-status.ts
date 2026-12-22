@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
-export const STATUS_REVIEWED = "2026-12-21";
+export const STATUS_REVIEWED = "2026-12-22";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -46,6 +46,20 @@ export interface Evidence {
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
   {
+    id: "press-2026-12-19-cease-and-desist-letters",
+    date: "2026-12-19",
+    track: "community",
+    text: "Notebookcheck reports that Take-Two sent cease-and-desist letters to developers working on an unofficial PC build. Two developers reportedly left the project after being contacted.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "Notebookcheck",
+      href: "https://www.notebookcheck.net/GTA-6-PC-port-devs-receive-cease-and-desist-as-Take-Two-escalates-legal-demands.1483345.0.html",
+    },
+    short: "Notebookcheck (Dec 19)",
+  },
+  {
     id: "press-2026-12-14-fake-pc-downloads",
     date: "2026-12-14",
     track: "community",
@@ -72,6 +86,20 @@ export const EVIDENCE: readonly Evidence[] = [
       href: "https://videocardz.com/newz/first-pc-gamers-report-finishing-gta-vi-before-official-gta-vi-on-pc",
     },
     short: "VideoCardz (Dec 12)",
+  },
+  {
+    id: "press-2026-12-07-handheld-steamos-run",
+    date: "2026-12-07",
+    track: "community",
+    text: "Notebookcheck reports that a tester ran an unofficial build on a SteamOS handheld at about 17 frames per second in busy scenes and 22 in quieter areas. Frame generation raised the displayed rate to about 40. The tester did not disclose the resolution or graphics settings, and the run does not establish stable play.",
+    kind: "press",
+    confidence: "reported",
+    linux: true,
+    source: {
+      name: "Notebookcheck",
+      href: "https://www.notebookcheck.net/Unofficial-GTA-6-PC-port-runs-on-Lenovo-s-Legion-Go-S-handheld.1470144.0.html",
+    },
+    short: "Notebookcheck (Dec 7)",
   },
   {
     id: "press-2026-12-04-third-takedown-round",
@@ -371,8 +399,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Unofficial community projects",
     state: "Experimental, unverified",
     tone: "unverified",
-    summary: "Unofficial builds have reportedly run parts of the early game on PC near console frame rates. One player reported finishing the story by switching builds; no single stable, complete build is confirmed. The Linux runs in this ledger are unverified. Take-Two has had thousands of code projects removed, and security researchers have found malware disguised as PC installers.",
-    evidence: ["press-2026-12-14-fake-pc-downloads", "press-2026-12-12-story-completion-claim", "press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    summary: "Unofficial builds have reportedly run parts of the early game on PC near console frame rates. One player reported finishing the story by switching builds; no single stable, complete build is confirmed. Press covered one SteamOS handheld run at about 17 frames per second in busy scenes, without evidence of stable play. Earlier Linux claims remain unverified. Take-Two has had thousands of code projects removed, and security researchers have found malware disguised as PC installers.",
+    evidence: ["press-2026-12-07-handheld-steamos-run", "press-2026-12-14-fake-pc-downloads", "press-2026-12-12-story-completion-claim", "press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
