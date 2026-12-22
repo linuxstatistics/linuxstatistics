@@ -1,6 +1,6 @@
 ---
 title: "Move your Windows PC to Linux over the holidays"
-description: "A step-by-step plan for moving a Windows PC to Linux in a few days off: check the hardware, pick a distro, back up, try it, install, and set up the first week."
+description: "Move your Windows PC to Linux over the holidays. Check your hardware, pick a distro, back up your files, and try Linux from a USB stick before installing."
 published: 2026-12-04
 topic: beginners
 alsoIn: ["hardware"]

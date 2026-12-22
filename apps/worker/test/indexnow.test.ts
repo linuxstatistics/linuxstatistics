@@ -1,16 +1,28 @@
 import { expect, test } from "vitest";
-import { INDEXNOW_KEY, sitemapUrls, submitIndexNow } from "../src/indexnow.js";
+import { changedUrls, INDEXNOW_KEY, submitIndexNow } from "../src/indexnow.js";
 import type { FetchLike } from "../src/http.js";
 
 const SITE = "https://example.org";
 
-test("collects page URLs from the sitemap index, own host only", async () => {
-  const pages: Record<string, string> = {
-    "https://example.org/sitemap-index.xml": "<sitemapindex><sitemap><loc>https://example.org/sitemap-0.xml</loc></sitemap><sitemap><loc>https://other.example/s.xml</loc></sitemap></sitemapindex>",
-    "https://example.org/sitemap-0.xml": "<urlset><url><loc>https://example.org/</loc></url><url><loc>https://example.org/pick/</loc></url><url><loc>https://example.org/</loc></url><url><loc>https://elsewhere.example/x</loc></url></urlset>",
-  };
-  const fake: FetchLike = async (url) => (pages[url] ? new Response(pages[url]) : new Response("", { status: 404 }));
-  expect(await sitemapUrls(SITE, { fetch: fake })).toEqual(["https://example.org/", "https://example.org/pick/"]);
+test("takes explicit changed URLs, including removed pages, and deduplicates them", () => {
+  expect(changedUrls(SITE, ["https://example.org/ https://example.org/pick/\nhttps://example.org/old/", "https://example.org"]))
+    .toEqual(["https://example.org/", "https://example.org/pick/", "https://example.org/old/"]);
+});
+
+test("rejects empty input and URLs that are not absolute, same-origin page URLs", () => {
+  expect(() => changedUrls(SITE, [" "])).toThrow("Usage");
+  for (const invalid of [
+    "/pick/",
+    "https://other.example/",
+    "https://example.org/pick/#heading",
+    "https://example.org/#",
+    "https://user@example.org/",
+    "https:example.org/pick/",
+    "https:///example.org/pick/",
+    "https://example.org/pick/%GG",
+  ]) {
+    expect(() => changedUrls(SITE, ["https://example.org/", invalid])).toThrow("requires absolute");
+  }
 });
 
 test("submits host, key, key location and URLs; fails loudly on a rejected key", async () => {

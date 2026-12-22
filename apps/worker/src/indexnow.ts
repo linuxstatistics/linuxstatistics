@@ -1,4 +1,4 @@
-import { politeGet, USER_AGENT, type FetchLike } from "./http.js";
+import { USER_AGENT, type FetchLike } from "./http.js";
 
 /**
  * IndexNow: tells Bing, Yandex, Seznam and Naver which URLs changed (Google doesn't
@@ -10,17 +10,21 @@ const ENDPOINT = "https://api.indexnow.org/indexnow";
 /** The protocol's per-request limit. */
 const MAX_URLS = 10_000;
 
-/** Page URLs from a sitemap index and its child sitemaps, only on `host`. */
-export async function sitemapUrls(site: string, opts: { fetch?: FetchLike } = {}): Promise<string[]> {
-  const host = new URL(site).host;
-  const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!.trim());
-  const index = await (await politeGet(new URL("/sitemap-index.xml", site).href, opts)).text();
-  const urls: string[] = [];
-  for (const child of locs(index)) {
-    if (new URL(child).host !== host) continue;
-    urls.push(...locs(await (await politeGet(child, opts)).text()));
-  }
-  return [...new Set(urls.filter((u) => new URL(u).host === host))];
+/** Validate all URLs before sending anything. Deleted URLs need not still resolve. */
+export function changedUrls(site: string, args: string[]): string[] {
+  const origin = new URL(site).origin;
+  const inputs = args.join(" ").split(/\s+/).filter(Boolean);
+  if (!inputs.length) throw new Error("Usage: indexnow <absolute changed URL> [more URLs ...]");
+
+  return [...new Set(inputs.map((input) => {
+    const url = URL.parse(input);
+    const isAbsolute = /^https?:\/\/[^/\\?#]/i.test(input);
+    const hasInvalidCharacters = /[#\\\x00-\x1f\x7f]|%(?![0-9a-f]{2})/i.test(input);
+    if (!isAbsolute || hasInvalidCharacters || !url || url.origin !== origin || url.username || url.password) {
+      throw new Error(`IndexNow requires absolute HTTP(S) URLs on ${origin}, without credentials, fragments, or malformed escapes`);
+    }
+    return url.href;
+  }))];
 }
 
 /** Submit URLs in batches. Returns how many were accepted (HTTP 200 or 202). */
@@ -43,7 +47,7 @@ export async function submitIndexNow(site: string, urls: string[], opts: { fetch
 
 async function main(): Promise<void> {
   const site = process.env.SITE_URL ?? "https://linuxstatistics.com";
-  const urls = await sitemapUrls(site);
+  const urls = changedUrls(site, process.argv.slice(2));
   const sent = await submitIndexNow(site, urls);
   console.log(`IndexNow: submitted ${sent} URLs for ${new URL(site).host}`);
 }

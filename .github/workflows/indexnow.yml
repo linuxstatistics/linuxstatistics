@@ -1,20 +1,17 @@
-# Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about our URLs once a day,
-# after the daily ingest (02:15 UTC) has rebuilt the site. Google doesn't take
-# part; it reads the sitemap. Vercel creates no GitHub deployments here, so a
-# deployment_status trigger would never fire; a schedule is the dependable hook.
+# Notify IndexNow engines about specific URLs after their changes are live.
+# The sitemap remains available for normal discovery.
 name: indexnow
 
 on:
-  schedule:
-    - cron: "30 4 * * *"
   workflow_dispatch:
+    inputs:
+      urls:
+        description: "Absolute URLs that were added, updated, or removed (space-separated)"
+        type: string
+        required: true
 
 permissions:
   contents: read
-
-concurrency:
-  group: indexnow
-  cancel-in-progress: false
 
 jobs:
   submit:
@@ -34,7 +31,8 @@ jobs:
         run: npx --yes pnpm@12.14.0 install --frozen-lockfile
 
       # The key is public by design (served at /<key>.txt), so no secret is needed.
-      - name: Submit sitemap URLs
+      - name: Submit changed URLs
         env:
           SITE_URL: https://linuxstatistics.com
-        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker indexnow
+          CHANGED_URLS: ${{ inputs.urls }}
+        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker indexnow "$CHANGED_URLS"
