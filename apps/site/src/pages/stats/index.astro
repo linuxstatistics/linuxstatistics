@@ -24,21 +24,9 @@ const endLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("e
 const ext = { target: "_blank", "aria-describedby": "new-tab-description", title: "Opens in a new tab", rel: "noopener noreferrer" };
 
 const description = `Linux by the numbers: ${share ? `${share.value}% of desktops worldwide, ` : ""}${fmtInt(stats.trackedDistros)} distros tracked, ${stats.releasesThisYear} releases this year, and what's rising.`;
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Dataset",
-  name: "Linux by the numbers",
-  description: "Totals for the Linux distros LinuxStatistics tracks: desktop share, distros by family, releases and end-of-support dates, and GitHub activity.",
-  url: new URL("/stats/", Astro.site).href,
-  dateModified: stats.generatedAt,
-  // Spelled out in full: Google's Dataset check doesn't resolve an @id-only reference.
-  creator: { "@type": "Organization", "@id": `${new URL("/", Astro.site).origin}/#org`, name: "LinuxStatistics", url: new URL("/", Astro.site).href },
-  isBasedOn: ["https://gs.statcounter.com/os-market-share/desktop/worldwide", "https://endoflife.date/", "https://www.wikidata.org/"],
-  distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: new URL("/data/distros.json", Astro.site).href }],
-};
 ---
 
-<Base title="Linux by the numbers: distro and desktop stats | LinuxStatistics" description={description} jsonLd={jsonLd}>
+<Base title="Linux by the numbers: distro and desktop stats | LinuxStatistics" description={description}>
   <div class="page stats-page">
     <p class="stats-eyebrow">Stats</p>
     <h1>Linux by the numbers</h1>

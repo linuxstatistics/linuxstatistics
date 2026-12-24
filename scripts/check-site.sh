@@ -170,6 +170,8 @@ check "compare/$pair/index.html" 'key-facts-pair' "compare pair has key facts"
 # llms-full.txt is an export: no rank numbers or hits.
 if grep -qiE '#[0-9]|ranked|rank_|hits|interest score|index_value' "$DIST/llms-full.txt"; then echo "FAIL: llms-full.txt carries ranking data"; fail=1; else echo "ok:   llms-full.txt has no ranking data"; fi
 check stats/index.html 'Linux by the numbers' "stats page renders"
+# The stats overview combines sources with different reuse terms.
+if grep -q '"@type"[[:space:]]*:[[:space:]]*"Dataset"' "$DIST/stats/index.html"; then echo "FAIL: stats overview declares a Dataset"; fail=1; else echo "ok:   stats overview has no Dataset JSON-LD"; fi
 # /stats is built from our totals: no rank numbers or hits.
 if grep -qiE 'hitsPerDay|hits_per_day|interest score' "$DIST/stats/index.html"; then echo "FAIL: stats page carries ranking data"; fail=1; else echo "ok:   stats page has no ranking data"; fi
 check articles/index.html 'Notes and analysis' "articles list renders"
