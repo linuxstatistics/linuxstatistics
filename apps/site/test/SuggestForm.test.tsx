@@ -36,7 +36,7 @@ test("support block shows links, and crypto addresses only when asked", async ()
   const user = userEvent.setup();
   render(
     <SupportBlock
-      links={[{ name: "Ko-fi", href: "https://ko-fi.com/x", note: "one-off tip" }]}
+      links={[{ name: "Ko-fi", href: "https://ko-fi.com/x" }]}
       crypto={[{ name: "Monero", scheme: "monero", address: "48abc" }]}
     />,
   );

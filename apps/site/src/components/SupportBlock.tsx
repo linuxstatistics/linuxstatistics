@@ -42,7 +42,6 @@ export function SupportBlock({ links, crypto }: { links: SupportLink[]; crypto: 
               <a href={l.href} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">
                 {l.name}
               </a>
-              <span>{l.note}</span>
             </li>
           ))}
         </ul>

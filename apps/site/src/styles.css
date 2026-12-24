@@ -805,7 +805,7 @@ html.cmdk-open { overflow: hidden; }
   font: 900 23vw/0.78 var(--display); letter-spacing: -0.07em; color: var(--on-neon);
   margin: 2.5vw 0 -5.6vw -1.6vw;
 }
-.app-footer :is(.footer-credit, .footer-facts dt, .footer-bottom, .sponsor-slot p, .support-block p, .support-links span) { color: var(--on-neon2); }
+.app-footer :is(.footer-credit, .footer-facts dt, .footer-bottom, .sponsor-slot p, .support-block p) { color: var(--on-neon2); }
 .app-footer a, .app-footer .footer-links a, .app-footer .footer-credit a, .app-footer .footer-bottom a, .app-footer .support-links a, .app-footer .sponsor-house-ad { color: var(--on-neon); }
 .app-footer a:hover, .app-footer a:focus-visible, .app-footer .footer-links a:hover, .app-footer .footer-facts dd a:hover { color: var(--on-neon); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .app-footer :focus-visible { outline-color: var(--on-neon); }
@@ -837,7 +837,6 @@ html.cmdk-open { overflow: hidden; }
 .support-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .support-links li { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .support-links a { color: var(--ink); font-weight: 500; }
-.support-links span { font: 12px var(--sans); color: var(--ink2); }
 .crypto-toggle { justify-self: start; background: transparent; border: 1px solid var(--line); border-radius: var(--pill); padding: 6px 14px; font-size: 13px; color: var(--ink); cursor: pointer; }
 .crypto-toggle:hover { border-color: var(--ink2); }
 .crypto-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
