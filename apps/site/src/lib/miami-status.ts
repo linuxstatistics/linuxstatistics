@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
-export const STATUS_REVIEWED = "2026-12-22";
+export const STATUS_REVIEWED = "2026-12-25";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,20 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-22-steam-deck-local-run",
+    date: "2026-12-22",
+    track: "community",
+    text: "Notebookcheck reports that a tester ran an unofficial build locally on a Steam Deck. With reduced graphics settings and frame generation, the displayed rate reached 45 frames per second, but the underlying render rate sometimes fell to 15–20. The footage showed visual and audio glitches, and the report noted input lag. This one test does not establish stable play.",
+    kind: "press",
+    confidence: "reported",
+    linux: true,
+    source: {
+      name: "Notebookcheck",
+      href: "https://www.notebookcheck.net/GTA-6-runs-at-up-to-45-FPS-on-Steam-Deck-with-compromises-but-natively.1485908.0.html",
+    },
+    short: "Notebookcheck (Dec 22)",
+  },
   {
     id: "press-2026-12-19-cease-and-desist-letters",
     date: "2026-12-19",
@@ -399,8 +413,8 @@ export const STATUS_ROWS: readonly StatusRow[] = [
     label: "Unofficial community projects",
     state: "Experimental, unverified",
     tone: "unverified",
-    summary: "Unofficial builds have reportedly run parts of the early game on PC near console frame rates. One player reported finishing the story by switching builds; no single stable, complete build is confirmed. Press covered one SteamOS handheld run at about 17 frames per second in busy scenes, without evidence of stable play. Earlier Linux claims remain unverified. Take-Two has had thousands of code projects removed, and security researchers have found malware disguised as PC installers.",
-    evidence: ["press-2026-12-07-handheld-steamos-run", "press-2026-12-14-fake-pc-downloads", "press-2026-12-12-story-completion-claim", "press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
+    summary: "Unofficial builds have reportedly run parts of the early game on PC near console frame rates. One player reported finishing the story by switching builds; no single stable, complete build is confirmed. Press has reported two unofficial Linux handheld tests. The newer Steam Deck test ran locally at reduced settings and showed glitches and input lag; stable Linux play remains unproven. Earlier Linux claims remain unverified. Take-Two has had thousands of code projects removed, and security researchers have found malware disguised as PC installers.",
+    evidence: ["press-2026-12-22-steam-deck-local-run", "press-2026-12-07-handheld-steamos-run", "press-2026-12-14-fake-pc-downloads", "press-2026-12-12-story-completion-claim", "press-2026-12-04-third-takedown-round", "press-2026-12-02-second-takedown-wave", "press-2026-11-30-endgame-talk", "press-2026-11-28-takedowns-and-leak-doubts", "press-2026-11-27-scenes-above-30fps", "press-2026-11-26-tracker-near-console-rate", "press-2026-11-26-stable-30-claim", "press-2026-11-25-chapter-one-playable", "press-2026-11-25-new-leader-open-world", "press-2026-11-25-takedown-notice", "press-2026-11-24-in-game-rendering", "press-2026-11-24-low-fps-build", "press-2026-11-23-booting", "press-2026-11-24-effort-offline", "press-2026-11-24-takedowns", "community-2026-11-28-linux-experimental", "community-2026-11-24-linux"],
   },
   {
     id: "ready",
