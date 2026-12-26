@@ -18,12 +18,13 @@ if python3 -c 'import json,re,sys; s=open(sys.argv[1]).read(); l=[n for b in re.
 # Sort arrows are CSS, not text, so they stay out of snippets.
 if grep -qE '<th[^>]*><button type="button">[^<]*[▲▼]' "$DIST/index.html"; then echo "FAIL: sort arrow in table header text"; fail=1; else echo "ok:   no sort arrow text in table headers"; fi
 check index.html 'rel="canonical"' "home has a canonical link"
-first=$(ls "$DIST/distro" | head -1)
+# Read the full listing so pipefail does not turn an early reader exit into SIGPIPE.
+first=$(ls "$DIST/distro" | sed -n '1p')
 check "distro/$first/index.html" '<dl class="dstats-pop"' "distro page /distro/$first/ has stats"
 check "distro/$first/index.html" 'class="source-note"' "distro page credits its sources"
 check rising/index.html '<table class="leaderboard rising-table"' "rising page has its table"
 check compare/index.html 'class="pair-list"' "compare page lists popular pairs"
-pair=$(ls "$DIST/compare" | grep -- -vs- | head -1)
+pair=$(ls "$DIST/compare" | grep -- -vs- | sed -n '1p')
 check "compare/$pair/index.html" 'compare-table' "compare pair /compare/$pair/ has the table"
 check pick/index.html 'Which distro?' "picker page renders"
 check switch/getting-started/index.html 'Your Mint next steps' "getting-started guide has distro-specific instructions"
@@ -45,7 +46,7 @@ check data/distros.json '"license": "CC-BY-4.0"' "distros.json carries its licen
 check data/distros.csv 'slug,name,family' "distros.csv has its header"
 check data/notes.json '"pros"' "notes.json has editorial data"
 check data/market-share.csv 'month,region,platform' "market-share.csv has its header"
-monthly=$(ls "$DIST/monthly" 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}\.png$' | head -1)
+monthly=$(ls "$DIST/monthly" 2>/dev/null | grep -E '^[0-9]{4}-[0-9]{2}\.png$' | sed -n '1p')
 if [ -n "$monthly" ]; then echo "ok:   monthly card /monthly/$monthly"; else echo "FAIL: no /monthly/YYYY-MM.png card"; fail=1; fi
 check switch/index.html 'href="/switch/windows/"' "switch chooser links both pages"
 check switch/windows/index.html '12 October 2027' "Windows switch page has the ESU date"
@@ -102,7 +103,7 @@ else echo "ok:   no animation:none outside reduced-motion blocks"; fi
 check lists/distros.json '"fields":\["slug","name"' "islands' distro list is built"
 if grep -q '/lists/' "$DIST"/sitemap-*.xml; then echo "FAIL: /lists/ is in the sitemap"; fail=1; else echo "ok:   /lists/ kept out of the sitemap"; fi
 # Page weight: distro lists load from /lists/, not the HTML. Keep every page under 100 KB (agents' page budget).
-big=$(find "$DIST" -name '*.html' -size +100k | sed "s|^$DIST||" | head -5)
+big=$(find "$DIST" -name '*.html' -size +100k | sed -n "1,5s|^$DIST||p")
 if [ -n "$big" ]; then echo "FAIL: pages over 100 KB:"; echo "$big"; fail=1; else echo "ok:   every page under 100 KB"; fi
 # Organization: what assistants need to resolve who runs the site.
 if python3 -c 'import json,re,sys; s=open(sys.argv[1]).read(); o=[n for b in re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>",s,re.S) for n in (json.loads(b).get("@graph") or [json.loads(b)]) if n.get("@type")=="Organization" and n.get("description")]; sys.exit(0 if o and all(o[0].get(k) for k in ("name","url","logo","description","contactPoint")) and len(o[0].get("sameAs",[]))>=3 else 1)' "$DIST/index.html"; then echo "ok:   Organization has name, url, logo, description, contactPoint and 3+ sameAs"; else echo "FAIL: Organization JSON-LD incomplete"; fail=1; fi
