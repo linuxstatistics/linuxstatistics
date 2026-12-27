@@ -1,6 +1,6 @@
 import type { DistroDetail, DistroListItem } from "@linux-statistics/shared";
 import { profileFor } from "./verdict";
-import { telemetryFor, TELEMETRY_LABEL } from "./telemetry";
+import { telemetryFor } from "./telemetry";
 
 type Facts = Pick<DistroListItem, "slug" | "name" | "rank" | "hitsPerDay" | "firstReleaseYear"> & {
   basedOnSlug?: string | null;
@@ -70,11 +70,9 @@ export function pairFaq(a: Facts, b: Facts): QA[] {
   const ta = telemetryFor(a.slug);
   const tb = telemetryFor(b.slug);
   if (ta && tb) {
-    const line = (name: string, t: NonNullable<typeof ta>) =>
-      t.level === "counting" ? `${name} sends an anonymous count by default (you can turn it off).` : t.level === "usage" ? `${name} sends usage data by default (you can turn it off or reduce it).` : `${name}: ${TELEMETRY_LABEL[t.level].toLowerCase()}.`;
     out.push({
       q: `Does ${a.name} or ${b.name} collect telemetry?`,
-      a: `${line(a.name, ta)} ${line(b.name, tb)} Apps you install have their own settings.`,
+      a: `${ta.scope}: ${ta.detail} ${tb.scope}: ${tb.detail} Apps you install have their own settings.`,
     });
   }
 
@@ -121,7 +119,7 @@ export function distroFaq(
   if (t) {
     out.push({
       q: `Does ${d.name} collect telemetry?`,
-      a: `${t.detail}${t.turnOff ? ` To turn it off: ${t.turnOff}` : ""} This covers the operating system's defaults, not apps you install.`,
+      a: `${t.scope}: ${t.detail}${t.turnOff ? ` Reporting controls: ${t.turnOff}` : ""} Apps you install have their own settings.`,
     });
   }
   const today = opts.today ?? new Date().toISOString().slice(0, 10);

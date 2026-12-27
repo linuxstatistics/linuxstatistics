@@ -1,6 +1,6 @@
 import type { DistroListItem, MarketSharePoint } from "@linux-statistics/shared";
 import { NOTES } from "./distro-notes";
-import { TELEMETRY } from "./telemetry";
+import { TELEMETRY, telemetryEntryFor } from "./telemetry";
 import { PROFILES } from "./picker-profiles";
 import { FAMILY_LABELS } from "./families";
 
@@ -57,18 +57,18 @@ export function distroRecord(d: DistroListItem) {
 /** Our editorial data: who it suits, pros/cons, telemetry with sources. */
 export function notesDataset() {
   const profile = new Map(PROFILES.map((p) => [p.key, p]));
-  const tel = new Map(TELEMETRY.map((t) => [t.key, t]));
   const keys = [...new Set([...NOTES.map((n) => n.key), ...TELEMETRY.map((t) => t.key)])].sort();
   return keys.map((key) => {
     const n = NOTES.find((x) => x.key === key);
     const p = profile.get(key);
-    const t = tel.get(key);
+    const t = telemetryEntryFor(key);
     return {
       slug: key,
       suits: p ? { levels: p.levels, uses: p.uses, updates: p.updates, desktops: p.desktops, blurb: p.blurb } : null,
       pros: n?.pros ?? [],
       cons: n?.cons ?? [],
-      telemetry: t ? { level: t.level, detail: t.detail, turnOff: t.turnOff ?? null, source: t.source, checked: t.checked } : null,
+      telemetry: t && !t.pending ? { level: t.level, detail: t.detail, turnOff: t.turnOff ?? null, source: t.source, checked: t.checked } : null,
+      telemetryReview: t ? { status: t.pending ? "pending" : "reviewed", scope: t.scope, reviewedOn: t.reviewedOn } : null,
     };
   });
 }

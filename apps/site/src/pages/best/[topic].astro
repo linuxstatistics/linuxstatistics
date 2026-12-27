@@ -13,7 +13,7 @@ import { BEST_TOPICS, bestPicks, isIndexable, topicBySlug, type BestTopic } from
 import { PROFILES } from "../../lib/picker-profiles";
 import { encodeAnswers } from "../../lib/picker-questions";
 import { ANTI_CHEAT_ADVICE, ANTI_CHEAT_LINKS, ANTI_CHEAT_NOTE, ANTI_CHEAT_REVIEWED } from "../../lib/hardware-notes";
-import { telemetryFor, TELEMETRY_LABEL } from "../../lib/telemetry";
+import { telemetryLabelFor } from "../../lib/telemetry";
 import { faqNode, itemListNode } from "../../lib/structured-data";
 
 export function getStaticPaths() {
@@ -74,7 +74,6 @@ const fmtTrend = (n: number | null) => (n == null || n === 0 ? null : n > 0 ? `u
           {picks.map((p, i) => {
             const d = bySlug.get(p.key)!;
             const prof = byKey.get(p.key)!;
-            const t = telemetryFor(p.key);
             const trend = fmtTrend(d.rank1mDelta);
             return (
               <li class="best-pick">
@@ -89,7 +88,7 @@ const fmtTrend = (n: number | null) => (n == null || n === 0 ? null : n > 0 ? `u
                 {p.misses.length > 0 && <p class="watch-out"><span>Watch out:</span> {p.misses.slice(0, 2).join("; ")}.</p>}
                 <p class="ref-sub">
                   {d.rank != null ? `#${d.rank} on our interest index` : "Outside our interest top 100"}{trend ? `, ${trend}` : ""}
-                  {" · "}Telemetry: {t ? TELEMETRY_LABEL[t.level].toLowerCase() : "not checked yet"}
+                  {" · "}Telemetry: {telemetryLabelFor(p.key)}
                   {" · "}<a href={prof.downloadUrl} {...ext}>Official download</a>
                 </p>
               </li>

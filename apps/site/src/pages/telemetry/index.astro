@@ -5,34 +5,41 @@ import { DistroMark } from "../../components/DistroMark";
 import { Faq } from "../../components/Faq";
 import RelatedArticles from "../../components/RelatedArticles.astro";
 import { loadDistros } from "../../lib/data";
-import { TELEMETRY, TELEMETRY_CHECKED, TELEMETRY_LABEL, type TelemetryLevel } from "../../lib/telemetry";
+import { TELEMETRY, type TelemetryLevel } from "../../lib/telemetry";
 import { faqNode, itemListNode } from "../../lib/structured-data";
 
 const list = await loadDistros();
 const nameOf = new Map(list.map((d) => [d.slug, d.name]));
 const site = Astro.site!.href.replace(/\/$/, "");
 const LEVELS: { level: TelemetryLevel; heading: string; intro: string }[] = [
-  { level: "none", heading: "Sends nothing", intro: "The operating system sends no usage data by default." },
-  { level: "opt-in", heading: "Off unless you agree", intro: "Nothing is sent unless you turn it on, at install or in settings." },
-  { level: "counting", heading: "Anonymous count, on by default", intro: "An anonymous install or update count is sent by default. You can turn it off." },
-  { level: "usage", heading: "Usage data, on by default", intro: "More than a count: usage, hardware or package data is sent by default. You can turn it off." },
+  { level: "none", heading: "No usage reporting found", intro: "The sources reviewed did not identify usage reporting in these installations." },
+  { level: "opt-in", heading: "Opt-in reporting", intro: "The usage or crash reporting described here requires consent or an explicit submission." },
+  { level: "counting", heading: "Limited reporting", intro: "These entries include install counts and other limited signals, such as an opt-out notification." },
+  { level: "usage", heading: "Usage data, on by default", intro: "These systems report usage, hardware or package data by default. Some reporting can continue after you change a setting." },
 ];
-const rows = (level: TelemetryLevel) =>
-  TELEMETRY.filter((t) => t.level === level && nameOf.has(t.key)).sort((a, b) => nameOf.get(a.key)!.localeCompare(nameOf.get(b.key)!));
-const count = (level: TelemetryLevel) => rows(level).length;
-const total = LEVELS.reduce((n, l) => n + count(l.level), 0);
-const month = new Date(`${TELEMETRY_CHECKED}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-const answer = `Of the ${total} Linux distributions we checked, ${count("none")} send no usage data by default and ${count("opt-in")} more only send it if you agree. ${count("counting") + count("usage")} send an anonymous count or usage data by default, and each can be turned off. Every entry links to the project's own documentation.`;
+const name = (entry: (typeof TELEMETRY)[number]) => nameOf.get(entry.key) ?? entry.key;
+const entries = [...TELEMETRY].sort((a, b) => name(a).localeCompare(name(b)));
+const reviewed = entries.filter((t) => !t.pending);
+const pending = entries.filter((t) => t.pending);
+const rows = (level: TelemetryLevel) => reviewed.filter((t) => t.level === level);
+const ubuntu = reviewed.find((t) => t.key === "ubuntu");
+const sections = [
+  ...LEVELS.map((l) => ({ ...l, entries: rows(l.level) })),
+  { level: "pending", heading: "Pending review", intro: "The evidence did not establish a current classification for these entries. They are excluded from the reviewed totals.", entries: pending },
+];
+const reviewedDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
 const faq = [
-  { q: "Which Linux distros have no telemetry?", a: `${count("none")} of the ${total} distros we checked send nothing by default, including ${rows("none").slice(0, 5).map((t) => nameOf.get(t.key)).join(", ")}. The full list is on this page, each with a source.` },
-  { q: "Does Ubuntu collect telemetry?", a: `${TELEMETRY.find((t) => t.key === "ubuntu")?.detail ?? "See the Ubuntu entry on this page."}` },
-  { q: "What does this list cover?", a: "What the operating system itself sends home by default, checked against each project's documentation or build files. Apps you install, like browsers or Steam, have their own policies and aren't covered." },
+  { q: "Which Linux distros have no telemetry?", a: "See the No usage reporting found section for reviewed installations where the evidence did not identify a usage reporter. Results apply to the releases and editions listed." },
+  ...(ubuntu ? [{ q: "Does Ubuntu collect telemetry?", a: `${ubuntu.scope}: ${ubuntu.detail}` }] : []),
+  { q: "What does this list cover?", a: "Operating system reporting for the listed release or edition, based on upstream sources. Apps you install and ordinary update traffic are outside the comparison." },
   { q: "How do I get a distro added or corrected?", a: "Use the suggestion form. We check every change against the project's own documentation before publishing it." },
 ];
 const jsonLd = {
   "@graph": [
     faqNode(faq),
-    itemListNode(site, "Linux distributions that send no telemetry by default", rows("none").map((t) => ({ name: nameOf.get(t.key)!, href: `/distro/${t.key}/` }))),
+    itemListNode(site, "Reviewed operating system installations with no usage reporting found", rows("none").filter((t) => nameOf.has(t.key)).map((t) => ({ name: t.scope, href: `/distro/${t.key}/` }))),
   ],
 };
 const ext = { target: "_blank", "aria-describedby": "new-tab-description", title: "Opens in a new tab", rel: "noopener noreferrer" };
@@ -47,26 +54,31 @@ const ext = { target: "_blank", "aria-describedby": "new-tab-description", title
     <div class="with-side">
     <article class="with-side-main prose ref-page">
     <h1>Linux distro telemetry</h1>
-    <p class="lede">{answer}</p>
-    <p class="legal-meta">Checked {month}. Operating system defaults only, not apps you install.</p>
+    <p class="lede">What Linux distros and other operating systems report by default, how to control it, and what can still be sent. {reviewed.length} entries have enough evidence to classify within the scope shown; {pending.length} are pending review.</p>
+    <p class="legal-meta">Operating system defaults only. Each entry shows the release or edition reviewed and the date its evidence was checked.</p>
 
     <dl class="ref-counts">
-      {LEVELS.map((l) => (
-        <div><dt>{l.heading}</dt><dd>{count(l.level)}</dd></div>
+      {sections.map((l) => (
+        <div><dt>{l.heading}</dt><dd>{l.entries.length}</dd></div>
       ))}
     </dl>
 
-    {LEVELS.filter((l) => count(l.level) > 0).map((l) => (
+    {sections.filter((l) => l.entries.length > 0).map((l) => (
       <section>
-        <h2 id={`level-${l.level}`}>{l.heading} <span class="ref-n">{count(l.level)}</span></h2>
+        <h2 id={`level-${l.level}`}>{l.heading} <span class="ref-n">{l.entries.length}</span></h2>
         <p>{l.intro}</p>
         <ul class="ref-list">
-          {rows(l.level).map((t) => (
+          {l.entries.map((t) => (
             <li>
-              <a class="with-mark" href={`/distro/${t.key}/`}><DistroMark slug={t.key} name={nameOf.get(t.key)!} /><span>{nameOf.get(t.key)}</span></a>
-              <p>{t.detail}</p>
-              {t.turnOff && <p class="ref-sub">Turn it off: {t.turnOff}</p>}
-              <p class="ref-sub"><a href={t.source} {...ext}>Source</a>{t.checked === "build" ? " · confirmed in the build files" : " · the project's own statement"}</p>
+              {nameOf.has(t.key) ? <a class="with-mark" href={`/distro/${t.key}/`}><DistroMark slug={t.key} name={name(t)} /><span>{name(t)}</span></a> : <strong>{name(t)}</strong>}
+              <p class="ref-sub">{t.pending ? "Pending review · Review target" : "Scope"}: {t.scope} · Evidence checked <time datetime={t.reviewedOn}>{reviewedDate(t.reviewedOn)}</time></p>
+              {t.pending ? (t.reviewNote && <p>{t.reviewNote}</p>) : (
+                <>
+                  <p>{t.detail}</p>
+                  {t.turnOff && <p class="ref-sub">Reporting controls: {t.turnOff}</p>}
+                </>
+              )}
+              <p class="ref-sub"><a href={t.source} {...ext}>{t.pending ? "Source under review" : "Source"}</a></p>
             </li>
           ))}
         </ul>
@@ -76,7 +88,7 @@ const ext = { target: "_blank", "aria-describedby": "new-tab-description", title
     <Faq items={faq} />
     <RelatedArticles topic="privacy" title="Privacy articles" />
     <p class="source-note">
-      Not listed means not checked yet, not that a distro sends nothing. <a href="/suggest/?kind=correction">Suggest a distro or a correction</a>.
+      An absent entry has no published assessment. <a href="/suggest/?kind=correction">Suggest a distro or a correction</a>.
       The same facts are in <a href="/data/notes.json">notes.json</a> (CC BY 4.0).
     </p>
     </article>

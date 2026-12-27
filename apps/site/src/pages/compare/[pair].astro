@@ -21,7 +21,7 @@ import { EthicalAd } from "../../components/EthicalAd";
 import { SponsorCard } from "../../components/SponsorCard";
 import { notesFor } from "../../lib/distro-notes";
 import { compareNotes } from "../../lib/reference-profiles";
-import { TELEMETRY_LABEL, telemetryFor } from "../../lib/telemetry";
+import { telemetryLabelFor } from "../../lib/telemetry";
 import { releaseStats } from "../../components/DistroStats";
 import { pairVerdict } from "../../lib/verdict";
 import { nextSteps } from "../../lib/compare-links";
@@ -67,8 +67,7 @@ function pick(x: number | null, y: number | null, lowerIsBetter = false): "a" | 
 }
 const rating = (d: DistroDetail) => formatRating(d.userRating);
 const tm = (slug: string) => {
-  const t = telemetryFor(slug);
-  return t ? TELEMETRY_LABEL[t.level] : "-";
+  return telemetryLabelFor(slug);
 };
 
 /** Share of A in a head-to-head bar (0-1). Ranks count inversely: #1 vs #4 is 80/20. */

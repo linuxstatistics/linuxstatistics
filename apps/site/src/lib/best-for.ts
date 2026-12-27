@@ -145,10 +145,10 @@ export const BEST_TOPICS: BestTopic[] = [
     label: "Privacy",
     answers: { use: "privacy", telemetry: "none", updates: "any" },
     qualifies: (p) => p.uses.includes("privacy"),
-    lead: "For people who want less tracking: distros built around privacy, checked for what they send home.",
-    why: "They're built around privacy, and we've checked what they send home.",
+    lead: "For people who want less tracking: compare privacy-focused distros and the reporting defaults we've been able to verify.",
+    why: "They offer privacy features such as isolation or tools for browsing over Tor.",
     faq: [
-      { q: "Which Linux distros send no telemetry?", a: "Most send nothing by default. Our telemetry page lists every distro we checked, grouped by what it sends." },
+      { q: "Which Linux distros send no telemetry?", a: "Reporting depends on the release and edition. Our telemetry reference lists the installations reviewed and marks those without enough evidence as pending." },
       { q: "Is any Linux distro anonymous?", a: "Only purpose-built systems like Tails route everything through Tor. A normal distro protects you from vendor tracking, not from the websites you visit." },
     ],
     related: ["beginners", "developers", "home-server"],

@@ -132,18 +132,20 @@ test("every profile key is unique and every profile is complete", () => {
   }
 });
 
-test("asking for no telemetry puts checked no-telemetry distros first and drops counting ones", () => {
-  const s = suggest({ ...base, desktop: "windows-like", telemetry: "none" }, PROFILES, rankOf);
-  expect(s[0]!.key).toBe("mint");
-  expect(s[0]!.reasons).toContain("Sends no usage data");
+test("asking for no telemetry favors reviewed distros and gives pending ones no credit", () => {
+  const answers = { ...base, desktop: "windows-like", telemetry: "none" } as const;
+  const ranked = rankAll(answers, PROFILES, rankOf);
+  expect(ranked[0]!.reasons).toContain("Opt-in reporting (Kubuntu 26.10 amd64 desktop)");
+  expect(ranked.find((x) => x.key === "mint")?.misses).toContain("Reporting defaults not verified");
+  const s = suggest(answers, PROFILES, rankOf);
   expect(s.map((x) => x.key)).not.toContain("zorin");
 });
 
 test("the no-telemetry fact is shown even when counting is fine; only the order changes", () => {
   const fine = rankAll({ ...base, level: "some", use: "gaming", telemetry: "any" }, PROFILES, rankOf);
-  expect(fine.find((x) => x.key === "popos")?.reasons).toContain("Sends no usage data");
+  expect(fine.find((x) => x.key === "popos")?.reasons).toContain("No usage reporting found (Pop!_OS 26.04 LTS with COSMIC)");
   const strict = suggest({ ...base, level: "some", use: "gaming", telemetry: "none" }, PROFILES, rankOf);
-  expect(strict.find((x) => x.key === "popos")?.reasons).toContain("Sends no usage data");
+  expect(strict.find((x) => x.key === "popos")?.reasons).toContain("No usage reporting found (Pop!_OS 26.04 LTS with COSMIC)");
   expect(strict.map((x) => x.key)).not.toContain("bazzite");
 });
 

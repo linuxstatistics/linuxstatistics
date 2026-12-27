@@ -151,16 +151,17 @@ export function score(p: PickerProfile, a: Answers): Omit<Suggestion, "pct"> {
   if (a.wifi === "broadcom" && p.fossOnly) crit(0, -2, undefined, "Leaves out the Broadcom Wi-Fi driver");
   if (a.pkg && a.pkg !== "any") crit(2, p.pkg === a.pkg ? 2 : 0, `Uses ${PKG_TEXT[a.pkg]}`, `Uses ${PKG_TEXT[p.pkg]}`);
 
-  // Telemetry: only distros we've checked count as "sends nothing by default".
+  // Pending telemetry entries count as unknown, not as a privacy benefit.
   // The fact is always shown; the answer only changes the score.
   const t = telemetryFor(p.key);
   const strict = a.telemetry === "none";
-  if (t && sendsNothingByDefault(t)) reasons.push(t.level === "none" ? "Sends no usage data" : "Sends no usage data unless you agree");
+  if (t && sendsNothingByDefault(t)) reasons.push(`${t.level === "none" ? "No usage reporting found" : "Opt-in reporting"} (${t.scope})`);
   if (strict || a.use === "privacy") {
     const best = strict ? 3 : 1;
-    // Not checked: no points and no penalty; the card says "not checked yet".
+    // Unknown defaults: no points and no penalty.
     const got = sendsNothingByDefault(t) ? best : t?.level === "usage" ? (strict ? -8 : -4) : t?.level === "counting" ? (strict ? -6 : -2) : 0;
-    crit(best, got, undefined, t?.level === "usage" ? "Sends usage data by default" : t?.level === "counting" ? "Counts installs by default (can be turned off)" : strict ? "Usage data not checked yet" : undefined);
+    const miss = t?.level === "usage" ? "Usage reporting is on by default" : t?.level === "counting" ? "Limited reporting can be sent without consent" : undefined;
+    crit(best, got, undefined, t && miss ? `${miss} (${t.scope})` : strict && !t ? "Reporting defaults not verified" : undefined);
   }
   return { key: p.key, score, max, reasons, misses };
 }

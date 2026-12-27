@@ -6,7 +6,7 @@ import { appsFor } from "../lib/app-alternatives";
 import { loadDistros } from "../lib/data";
 import { LIST_PATH, topSearchItems } from "../lib/distro-list";
 import { PROFILES } from "../lib/picker-profiles";
-import { TELEMETRY_LABEL, telemetryFor } from "../lib/telemetry";
+import { telemetryLabelFor } from "../lib/telemetry";
 import { END_OF_10, OLDER_PC_PICKS, WHAT_CHANGES, picksFor, switchFaq, type From } from "../lib/switch";
 import { affiliateProviders } from "../config/affiliate";
 
@@ -69,13 +69,12 @@ const ext = { target: "_blank", "aria-describedby": "new-tab-description", title
       <ol class="switch-picks">
         {picks.map((p) => {
           const d = bySlug.get(p.key)!;
-          const t = telemetryFor(p.key);
           return (
             <li>
               <h3><a href={`/distro/${d.slug}/`}>{d.name}</a>{d.rank != null && <span class="sub"> · #{d.rank} in popularity</span>}</h3>
               <p class="switch-why">{p.why}</p>
               <p>{p.profile.blurb}</p>
-              <p class="telemetry-line">Telemetry: {t ? TELEMETRY_LABEL[t.level] : "not checked yet"}</p>
+              <p class="telemetry-line">Telemetry: {telemetryLabelFor(p.key)}</p>
             </li>
           );
         })}

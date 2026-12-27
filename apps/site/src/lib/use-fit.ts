@@ -104,11 +104,11 @@ export function useFit(p: PickerProfile, use: Use): UseFit {
       const t = telemetryFor(p.key);
       if (tagged) pros.push("Built with privacy or security as the goal");
       if (p.fossOnly) pros.push("Only free software, so everything can be audited");
-      if (t?.level === "none") pros.push("Sends no usage data");
-      else if (t?.level === "opt-in") pros.push("Sends no usage data unless you agree");
-      if (t?.level === "counting") cons.push("Counts installs by default (can be turned off)");
-      else if (t?.level === "usage") cons.push("Sends usage data by default");
-      else if (!t) cons.push("Usage data not checked by us yet");
+      if (t?.level === "none") pros.push(`No usage reporting found (${t.scope})`);
+      else if (t?.level === "opt-in") pros.push(`Opt-in reporting (${t.scope})`);
+      if (t?.level === "counting") cons.push(`Limited reporting can be sent without consent (${t.scope})`);
+      else if (t?.level === "usage") cons.push(`Usage reporting is on by default (${t.scope})`);
+      else if (!t) cons.push("Reporting defaults not verified");
       if (!tagged) cons.push("Privacy tools like Tor or sandboxing are up to you");
       break;
     }
