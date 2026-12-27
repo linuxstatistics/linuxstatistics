@@ -6,11 +6,11 @@ topic: data
 type: analysis
 ---
 
-Nobody publishes how many people run each Linux distribution, and nobody can. Linux has no central store, no required account and no shared telemetry, and most distros send nothing home at all. Every "most popular distro" chart, including ours, measures interest: how many people look at, read about or star a project. That is useful, but it is not usage.
+There is no shared count of how many people run each Linux distribution. Linux installations don't register with a central service. Our index measures interest: how many people look at, read about or star a project. It cannot tell you how many people run it.
 
 ## Why there are no install numbers
 
-A Windows or macOS install checks in with one company. A Linux install doesn't. You can download an image from a mirror, copy it to ten machines and never contact the project again. Of the [51 distros we checked](/telemetry/), 31 send no usage data by default and 9 more only send it if you agree. The few that count installs do it differently, publish it rarely, and can't see machines that turned counting off.
+You can download one Linux image from a mirror and install it on ten machines. A download count would see one, not ten. Some releases count systems through update traffic, others collect reports with consent, and coverage varies by release and edition. Our [telemetry reference](/telemetry/) describes the mechanisms we could verify.
 
 So any single number that claims to be "Linux distro market share" is a guess dressed up as a measurement.
 

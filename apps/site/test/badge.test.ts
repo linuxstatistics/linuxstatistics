@@ -41,7 +41,8 @@ test("dataset rows match the column list and carry licence metadata", () => {
   expect(e).toMatchObject({ version: "2.0.0", license: "CC-BY-4.0" });
   expect(e.sources[0]!.name).toBe("GitHub");
   const notes = notesDataset();
-  expect(notes.find((n) => n.slug === "mint")?.telemetry?.level).toBe("none");
+  expect(notes.find((n) => n.slug === "mint")).toMatchObject({ telemetry: null, telemetryReview: { status: "pending", scope: "Linux Mint 27 Cinnamon" } });
+  expect(notes.find((n) => n.slug === "popos")).toMatchObject({ telemetry: { level: "none" }, telemetryReview: { status: "reviewed", scope: "Pop!_OS 26.04 LTS with COSMIC" } });
   expect(notes.every((n) => Array.isArray(n.pros))).toBe(true);
 });
 

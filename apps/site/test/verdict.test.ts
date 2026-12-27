@@ -55,10 +55,11 @@ test("telemetry entries are sourced, and the FAQ compares them", async () => {
     expect(t.source, t.key).toMatch(/^https:\/\//);
     if (t.level === "counting" || t.level === "usage") expect(t.turnOff, t.key).toBeTruthy();
   }
-  const faq = pairFaq(d("mint", "Mint", 2), d("zorin", "Zorin", 6));
+  const faq = pairFaq(d("popos", "Pop!_OS", 2), d("zorin", "Zorin", 6));
   const q = faq.find((x) => x.q.includes("telemetry"))!;
-  expect(q.a).toContain("Mint: none.");
-  expect(q.a).toContain("Zorin sends an anonymous count by default");
+  expect(q.a).toContain("Pop!_OS 26.04 LTS with COSMIC:");
+  expect(q.a).toContain("Zorin OS 18.2 Core, census only:");
+  expect(pairFaq(d("mint", "Mint", 2), d("zorin", "Zorin", 6)).some((x) => x.q.includes("telemetry"))).toBe(false);
 });
 
 test("a side whose reasons are all shared falls back to desktops, then to its summary", () => {

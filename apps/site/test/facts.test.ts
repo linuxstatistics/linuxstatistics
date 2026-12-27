@@ -42,9 +42,10 @@ test("base, release, support, GitHub and ratings read as sentences", () => {
 });
 
 test("telemetry facts come from the checked list", () => {
-  const mint = keyFacts(detail({ family: "other" }));
-  expect(mint).toHaveLength(1);
-  expect(mint[0]?.source).toMatch(/project's docs/);
+  expect(keyFacts(detail({ family: "other" }))).toEqual([]);
+  const pop = keyFacts(detail({ slug: "popos", family: "other" }));
+  expect(pop).toHaveLength(1);
+  expect(pop[0]?.text).toMatch(/^Pop!_OS 26\.04 LTS with COSMIC:/);
 });
 
 test("llms-full block never carries a rank", () => {

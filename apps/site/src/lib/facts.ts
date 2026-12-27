@@ -61,7 +61,7 @@ export function keyFacts(d: DistroDetail, opts: FactOptions = {}): KeyFact[] {
     });
   }
   const t = telemetryFor(d.slug);
-  if (t) out.push({ text: t.detail, source: "LinuxStatistics check of the project's docs" });
+  if (t) out.push({ text: `${t.scope}: ${t.detail}`, source: "LinuxStatistics check of upstream sources" });
   if (d.repoFullName && d.stars != null) {
     out.push({ text: `${d.name}'s main GitHub repository (${d.repoFullName}) has ${d.stars.toLocaleString("en-US")} stars.`, source: `GitHub, ${month(today)}` });
   }

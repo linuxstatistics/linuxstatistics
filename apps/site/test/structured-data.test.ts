@@ -53,8 +53,8 @@ const d = (o: Partial<DistroDetail>) => ({ slug: "nope", name: "Nope", basedOnSl
 test("distro FAQ only asks what our data answers", () => {
   expect(distroFaq(d({}))).toEqual([]);
   const mint = distroFaq(d({ slug: "mint", name: "Mint", basedOnSlug: "ubuntu", family: "debian", releases: [{ cycle: "22", codename: null, releasedOn: "2024-07-25", latest: "22.3", latestOn: null, supportEnds: null, eol: "2029-04-30", lts: true }] }), { baseName: "Ubuntu", today: "2026-11-17" });
-  expect(mint.map((x) => x.q)).toEqual(["Is Mint good for beginners?", "Does Mint collect telemetry?", "How long is Mint supported?", "What is Mint based on?"]);
+  expect(mint.map((x) => x.q)).toEqual(["Is Mint good for beginners?", "How long is Mint supported?", "What is Mint based on?"]);
   expect(mint[0]!.a).toMatch(/^Yes\./);
-  expect(mint[2]!.a).toBe("Mint 22.3 LTS is supported until April 2029, according to endoflife.date.");
+  expect(mint[1]!.a).toBe("Mint 22.3 LTS is supported until April 2029, according to endoflife.date.");
   for (const x of mint) expect(x.a).not.toMatch(/\u2014|#\d/);
 });

@@ -4,7 +4,7 @@ import { verifyFor } from "../lib/verify-pages";
 import { rankAll, type Suggestion } from "../lib/picker";
 import { PROFILES, type PickerProfile } from "../lib/picker-profiles";
 import { decodeAnswers, displayOptions, encodeAnswers, flow, prune, type Answers, type Question } from "../lib/picker-questions";
-import { TELEMETRY_LABEL, telemetryFor } from "../lib/telemetry";
+import { telemetryLabelFor } from "../lib/telemetry";
 import { compareSlug } from "../lib/compare";
 import { revealPicker } from "../lib/pick-restore";
 import { HardwareNotes } from "./HardwareNotes";
@@ -352,7 +352,6 @@ function compareHref(a: string, b: string, staticPairs: string[]): string {
 }
 
 function ResultCard({ r, i, d, p, server, forUse }: { r: Suggestion; i: number; d: PickerDistro; p: PickerProfile; server: boolean; forUse: string }) {
-  const t = telemetryFor(r.key);
   return (
     <div className="result">
       <h3>
@@ -376,7 +375,7 @@ function ResultCard({ r, i, d, p, server, forUse }: { r: Suggestion; i: number; 
           <span>Watch out:</span> {r.misses.join("; ")}.
         </p>
       )}
-      <p className="telemetry-line">Telemetry: {t ? TELEMETRY_LABEL[t.level] : "not checked yet"}</p>
+      <p className="telemetry-line">Telemetry: {telemetryLabelFor(r.key)}</p>
       <p className="result-links">
         <a href={p.downloadUrl} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Official download</a>
         {verifyFor(d.slug) && (

@@ -1,16 +1,16 @@
 ---
 title: "Which Linux distros have no telemetry?"
-description: "Which Linux distros send usage data home by default, which ask first, and how to check or turn it off. Checked against each project's own files."
+description: "Compare what reviewed Linux releases report by default, what requires consent, and what can still be sent after changing a setting."
 published: 2026-11-18
 topic: privacy
 alsoIn: ["data"]
 type: qa
 question: "Which Linux distros have no telemetry?"
-answer: "Most Linux distros we checked send no usage data by default. Linux Mint, Pop!_OS, elementary OS, Arch, Debian and MX Linux send nothing unless you opt in. Ubuntu asks during install. Fedora, openSUSE and Zorin send an anonymous install count by default, which you can turn off. Checked against each project's own files, November 2026."
+answer: "The answer depends on the release and edition. For example, Arch's minimal base does not include pkgstats, Debian 13.8 makes its package survey opt-in, and Fedora Workstation 45 includes limited install counting. See the telemetry reference for reviewed scopes and entries pending review."
 distros: ["mint", "popos", "debian", "arch", "ubuntu", "fedora", "opensuse", "zorin", "mx", "elementary"]
 ---
 
-We checked 53 operating systems against their own build files, installer code or published statements. **42 of them send nothing unless you agree to it.** The rest send either an anonymous install count or more detailed usage data, and every one of those can be turned off.
+The answer depends on the release and edition. We reviewed upstream build files, installer code and project documentation. Some entries remain pending because those sources did not establish the current defaults.
 
 This covers what the operating system itself sends. Apps you install, such as a browser, Steam or Snap packages, have their own settings.
 
@@ -18,34 +18,34 @@ This covers what the operating system itself sends. Apps you install, such as a 
 
 | What it sends by default | Distros (examples) |
 |---|---|
-| **Nothing** | Linux Mint, Pop!_OS, elementary OS, Arch, MX Linux, Manjaro, EndeavourOS, CachyOS, NixOS, Void, Alpine, Tails, Trisquel, PureOS |
-| **Nothing unless you say yes** | Ubuntu, Debian, Kubuntu, Xubuntu, Lubuntu, KDE neon, Devuan |
-| **An anonymous install count** | Fedora, openSUSE, Zorin OS, Bazzite, Rocky Linux, AlmaLinux, CentOS Stream |
-| **Usage or system data** | Red Hat Enterprise Linux (when registered), TrueNAS, ChromeOS |
+| **No usage reporting found** | Arch Linux minimal base, FreeBSD 15.2 base |
+| **Opt-in reporting** | Debian 13.8 package survey, NixOS 26.11 with KDE Plasma, Slackware64 15.0 full KDE installation, Trisquel 12.0 Triskel |
+| **Limited reporting** | Fedora Workstation 45 counts systems. Ubuntu Desktop 26.10 can send an opt-out notification. |
+| **Usage or system data** | Registered RHEL 10 graphical installations, TrueNAS Community Edition 27.0.1, unmanaged ChromeOS 158 |
 
 The full list, with the evidence and a link for each one, is on our [Linux distro telemetry page](/telemetry/).
 
 ## What "telemetry" means here
 
-- **Nothing:** the OS doesn't report anything about you or your machine. It still talks to its mirrors when you download updates.
-- **Opt-in:** the installer or a settings switch asks first. Ubuntu asks whether to share system data, Debian asks whether to join its package survey, and crash reporters ask before sending each report.
-- **Anonymous count:** Fedora and the distros built like it add a counter to the weekly update check, with no ID and no package list, so the project can estimate how many systems run it. openSUSE sends a random installation ID with downloads. Zorin sends an hourly "census" ping.
+- **No usage reporting found:** the sources reviewed did not identify a usage reporter in the listed installation. Ordinary update and download traffic is outside this comparison.
+- **Opt-in reporting:** the mechanism described requires consent or manual submission. Crash reports and usage feedback can have separate settings.
+- **Limited reporting:** a count, identifier or opt-out notification can be sent without enabling detailed usage reports.
 - **Usage data:** more than a count, such as hardware, storage or installed packages.
 
-## How to turn it off
+## What the settings control
 
 | Distro | How |
 |---|---|
-| Fedora, Rocky, Alma, CentOS Stream | Set `countme=0` in the repo files under `/etc/yum.repos.d/` |
-| Bazzite, Aurora | `systemctl mask --now rpm-ostree-countme.timer` |
-| openSUSE | Empty the file `/var/lib/zypp/AnonymousUniqueId` (don't delete it) |
-| Zorin OS | Decline the census in the installer, or `sudo apt remove zorin-os-census` |
-| Debian | `sudo dpkg-reconfigure popularity-contest` and answer no |
-| TrueNAS | System, General Settings: untick Usage Collection. A smaller report (version and total storage) is still sent. |
+| Fedora Workstation 45 | Set `countme=0` for the effective DNF repo IDs, including `fedora` and `updates`. Package downloads still work. |
+| Bazzite and Aurora, reviewed KDE builds | `sudo systemctl mask --now rpm-ostree-countme.timer` stops the scheduled rpm-ostree count. Configure any separate host DNF counting in DNF. |
+| openSUSE Leap 16.1 | Empty `/var/lib/zypp/AnonymousUniqueId` without deleting it. This suppresses the identifier; the distribution flavor can still be sent. |
+| Debian 13.8 | Run `sudo dpkg-reconfigure popularity-contest` and answer no if the survey package is installed. |
+| Ubuntu Desktop 26.10 | Decline Insights to stop detailed reports. An opt-out notification can still be sent. |
+| TrueNAS Community Edition 27.0.1 | Clearing Usage Collection reduces scheduled reports. Denying the `usage` outbound activity blocks scheduled reports. The first-boot sender is separate. |
 
 ## How to check your own system
 
-1. **Look for reporting packages.** On Debian and Ubuntu: `dpkg -l | grep -Ei 'popularity-contest|ubuntu-insights|ubuntu-report|apport|whoopsie'`. On Arch: `pacman -Q pkgstats` (not installed means nothing is sent).
+1. **Look for reporting packages.** On Debian and Ubuntu: `dpkg -l | grep -Ei 'popularity-contest|ubuntu-insights|ubuntu-report|apport|whoopsie'`. On Arch: `pacman -Q pkgstats` tells you whether that particular sender is installed.
 2. **Look for the counter.** On Fedora-family systems: `grep countme /etc/yum.repos.d/*.repo`.
 3. **Watch the network.** `sudo ss -tunp` lists open connections and which program owns each one. Anything that isn't your browser, your apps or an update check is worth a look.
 
@@ -53,6 +53,6 @@ A clean list is a good sign, but it isn't proof. A program can still connect for
 
 ## Sources and method
 
-Every entry on the [telemetry page](/telemetry/) links the file or statement it is based on. Most were checked in the project's build files, for example the package lists for its install images. Where only the project's own statement was available, the page says so. The list was last checked on 18 November 2026.
+The [telemetry page](/telemetry/) gives the upstream source, the release or edition reviewed, and the evidence-check date for each entry. An entry marked pending does not have enough evidence for a current classification.
 
 If you pick a distro for privacy, the [best Linux for privacy](/best/privacy/) page ranks the options.
