@@ -46,7 +46,7 @@ const quick = QUICK.map((q) => ({ label: q.label, result: beginnerRecommendation
             {quick.map((q) => (
               <>
                 <dt>{q.label}</dt>
-                <dd>{q.result.kind === "recommendation" ? <a href={`/distro/${q.result.slug}/`}>{bySlug.get(q.result.slug)?.name}</a> : <a href={q.result.href}>Check compatibility first</a>}</dd>
+                <dd>{q.result.kind === "recommendation" ? <a href={`/distro/${q.result.slug}/`}>{bySlug.get(q.result.slug)?.name}</a> : <a href={q.result.href}>{q.result.action ?? "Check compatibility first"}</a>}</dd>
               </>
             ))}
           </dl>

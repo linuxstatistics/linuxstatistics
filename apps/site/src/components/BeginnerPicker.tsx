@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DistroPicker, type PickerDistro } from "./DistroPicker";
-import { beginnerFlow, beginnerHint, beginnerOptions, beginnerQuery, beginnerRecommendation, parseBeginner, pickerMode, pruneBeginner, type BeginnerAnswers } from "../lib/beginner-picker";
+import { advancedResultsHref, BAZZITE_IMAGE_CHOOSER, beginnerFlow, beginnerHint, beginnerOptions, beginnerQuery, beginnerRecommendation, parseBeginner, pickerMode, pruneBeginner, type BeginnerAnswers } from "../lib/beginner-picker";
 import { PROFILES } from "../lib/picker-profiles";
 import { revealPicker } from "../lib/pick-restore";
 import { HardwareNotes } from "./HardwareNotes";
@@ -56,7 +56,7 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
   const q = questions[Math.min(step, questions.length - 1)]!;
   const tracked = new Set(distros.map((d) => d.slug));
   const result = beginnerRecommendation(answers, tracked);
-  const hint = beginnerHint(q, answers);
+  const hint = beginnerHint(q);
   const navigate = (next: number, complete = false, nextAnswers = answers) => {
     interacted.current = true;
     setError(false);
@@ -68,6 +68,11 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
   if (mode === "advanced") return <DistroPicker distros={distros} staticPairs={staticPairs} />;
   const profile = result.kind === "recommendation" ? PROFILES.find((p) => p.key === result.slug) : undefined;
   const name = result.kind === "recommendation" ? distros.find((d) => d.slug === result.slug)?.name : undefined;
+  const gameImage = result.kind === "recommendation" && result.slug === "bazzite";
+  const resultHref = result.kind === "compatibility-check" ? result.href : gameImage ? BAZZITE_IMAGE_CHOOSER : `/switch/getting-started/?distro=${result.slug}`;
+  const resultAction = result.kind === "compatibility-check" ? result.action ?? "Check compatibility" : gameImage ? "Choose your Bazzite image" : `Getting started with ${name}`;
+  const external = resultHref.startsWith("https:");
+  const prefilled = advancedResultsHref(answers);
   return (
     <div className="beginner-picker">
       {!done ? (
@@ -111,15 +116,13 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
               <a href={result.creative}>Looking for audio, video or graphics tools? See distros made for creative work <span className="icon-arrow" aria-hidden="true" /></a>
             </p>
           )}
-          {result.kind === "compatibility-check" && result.advanced && (
-            <p className="beginner-advanced-results">
-              <a href={result.advanced}>{!result.advanced.includes("?a=") ? "Pick your board in the advanced quiz" : answers.origin === "chromeos" ? "Installing on a different PC? See matches for a regular PC" : "See distros that fit this computer"} <span className="icon-arrow" aria-hidden="true" /></a>
-            </p>
-          )}
           <div className="beginner-actions">
-            <a className="cta" href={result.kind === "recommendation" ? `/switch/getting-started/?distro=${result.slug}` : result.href} target={result.kind === "compatibility-check" && result.href.startsWith("https:") ? "_blank" : undefined} rel={result.kind === "compatibility-check" && result.href.startsWith("https:") ? "noopener noreferrer" : undefined} {...(result.kind === "compatibility-check" && result.href.startsWith("https:") ? { "aria-describedby": "new-tab-description", title: "Opens in a new tab" } : {})}>{result.kind === "recommendation" ? `Getting started with ${name}` : "Check compatibility"}</a>
-            {profile && <a href={profile.downloadUrl} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Official download</a>}
+            <a className="cta" href={resultHref} {...(external ? { target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-description", title: "Opens in a new tab" } : {})}>{resultAction}</a>
+            {profile && !gameImage && <a href={profile.downloadUrl} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Official download</a>}
           </div>
+          <p className="beginner-advanced-results">
+            <a href={prefilled ? `${prefilled}&edit=1` : "/pick/?mode=advanced"}>Explore alternatives in the advanced quiz <span className="icon-arrow" aria-hidden="true" /></a>
+          </p>
           {result.kind === "recommendation" && result.alternatives.length > 0 && <div className="beginner-alternatives"><h3>Other options, if you need them</h3>{result.alternatives.map((a) => <p key={a.slug}><a href={`/distro/${a.slug}/`}>{distros.find((d) => d.slug === a.slug)?.name}</a>: {a.reason}</p>)}</div>}
           <QuizCountNote quiz="start" code={beginnerCode(answers)} topKey={result.kind === "recommendation" ? result.slug : "check"} fresh={finishedHere} />
           <p className="quiz-nav">
@@ -129,13 +132,13 @@ export function BeginnerPicker({ distros, staticPairs }: { distros: PickerDistro
           <InlineEmail source="quiz" heading="h3" title={QUIZ_EMAIL.title} text={QUIZ_EMAIL.text} />
         </section>
       )}
-      <a className="beginner-advanced" href="/pick/?mode=advanced">
+      {!done && <a className="beginner-advanced" href="/pick/?mode=advanced">
         <span className="beginner-advanced-text">
           <span className="beginner-advanced-title">Advanced quiz</span>
           <span className="beginner-advanced-sub">Already know your preferences? Choose desktop, updates, package manager and more.</span>
         </span>
         <span className="beginner-advanced-arrow" aria-hidden="true"><span className="icon-arrow" /></span>
-      </a>
+      </a>}
     </div>
   );
 }

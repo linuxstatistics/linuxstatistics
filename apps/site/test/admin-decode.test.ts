@@ -9,7 +9,7 @@ test("advanced quiz codes decode to option labels in question order", () => {
 });
 
 test("short quiz codes decode value by value and keep unknown values as-is", () => {
-  expect(readableAnswers("start", "windows.pc.gaming")).toBe("Windows · A regular 64-bit PC · Games");
+  expect(readableAnswers("start", "windows.pc.gaming")).toBe("Windows · Intel or AMD PC (64-bit) · Games");
   expect(readableAnswers("start", "windows.newthing")).toBe("Windows · newthing");
 });
 

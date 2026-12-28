@@ -19,6 +19,12 @@ test("short URL contract rejects malformed values and prunes irrelevant answers"
   expect(parseBeginner(new URLSearchParams(beginnerQuery(everyday)))).toEqual(everyday);
   expect(pruneBeginner({ ...everyday, gpu: "nvidia", ram: "2" })).toEqual(everyday);
 });
+test("legacy Chromebook links keep compatibility guidance while new links identify the target PC", () => {
+  const legacy = parseBeginner(new URLSearchParams("v=1&origin=chromeos&machine=pc&purpose=everyday"));
+  expect(beginnerRecommendation(legacy, known)).toMatchObject({ kind: "compatibility-check", title: "Check your Chromebook first" });
+  const current = parseBeginner(new URLSearchParams(beginnerQuery({ ...everyday, origin: "chromeos" })));
+  expect(beginnerRecommendation(current, known)).toMatchObject({ kind: "recommendation", slug: "mint" });
+});
 test("three core questions with only relevant follow-ups", () => {
   expect(beginnerFlow(everyday)).toHaveLength(3);
   expect(beginnerFlow({ ...everyday, purpose: "gaming" }).at(-1)?.id).toBe("gpu");
@@ -41,37 +47,33 @@ test("default is editorial, with one lead and at most two alternatives", () => {
   expect(r.kind).toBe("recommendation");
   if (r.kind === "recommendation") { expect(r.slug).toBe("mint"); expect(r.alternatives.length).toBeLessThanOrEqual(2); }
 });
-test.each(["apple", "arm", "pc32", "unsure"])("hardware %s does not get a generic desktop image", (machine) => {
+test.each(["apple", "arm", "pc32", "win-arm", "chromebook", "unsure"])("hardware %s does not get a generic desktop image", (machine) => {
   expect(beginnerRecommendation({ ...everyday, machine }, known).kind).toBe("compatibility-check");
 });
 test("Chromebooks, unknown memory and missing catalogue candidates get guidance", () => {
-  expect(beginnerRecommendation({ ...everyday, origin: "chromeos" }, known).kind).toBe("compatibility-check");
+  expect(beginnerRecommendation({ ...everyday, origin: "chromeos" }, known).kind).toBe("recommendation");
+  expect(beginnerFlow({ ...everyday, origin: "chromeos", purpose: "gaming" }).at(-1)?.id).toBe("gpu");
   expect(beginnerRecommendation({ ...everyday, purpose: "older", ram: "unsure" }, known).kind).toBe("compatibility-check");
   expect(beginnerRecommendation({ ...everyday, purpose: "older", ram: "1" }, known).kind).toBe("compatibility-check");
   expect(beginnerRecommendation(everyday, new Set()).kind).toBe("compatibility-check");
 });
 
-test("the machine tip matches the computer the person uses now", () => {
+test("the machine tip distinguishes x64 from ARM64 on the target computer", () => {
   const machine = BEGINNER_QUESTIONS.find((q) => q.id === "machine")!;
-  expect(beginnerHint(machine, { origin: "mac" })).toContain("About This Mac");
-  expect(beginnerHint(machine, { origin: "windows" })).toContain("Settings → System → About");
-  expect(beginnerHint(machine, { origin: "linux" })).toContain("`uname -m`");
-  expect(beginnerHint(machine, { origin: "unsure" })).toMatch(/Settings → System → About.*About This Mac/);
-  expect(beginnerHint(machine, { origin: "chromeos" })).toBeUndefined();
-  expect(beginnerHint(machine, {})).toBeUndefined();
+  expect(beginnerHint(machine)).toMatch(/System type: x64.*ARM64/);
 });
 
-test("older NVIDIA is a valid short-quiz answer and keeps the gaming route", () => {
+test("older NVIDIA and unknown graphics get a check before a gaming download", () => {
   const a = { ...everyday, purpose: "gaming", gpu: "nvidia-old" };
   expect(parseBeginner(new URLSearchParams(beginnerQuery(a)))).toEqual(a);
   const r = beginnerRecommendation(a, known);
-  expect(r.kind === "recommendation" && r.slug).toBe("bazzite");
-  expect(r.caveat).toContain("older NVIDIA");
+  expect(r).toMatchObject({ kind: "compatibility-check", title: "Check your graphics first", href: "https://bazzite.gg/#image-picker" });
+  expect(beginnerRecommendation({ ...a, gpu: "unsure" }, known)).toMatchObject({ kind: "compatibility-check", title: "Identify your graphics first" });
 });
 
 test("machine options: PCs, then Macs newest first, then boards, then not sure", () => {
   const machine = BEGINNER_QUESTIONS.find((q) => q.id === "machine")!;
-  expect(beginnerOptions(machine).map(([v]) => v)).toEqual(["pc", "pc32", "apple", "intel-mac", "arm", "unsure"]);
+  expect(beginnerOptions(machine).map(([v]) => v)).toEqual(["pc", "pc32", "win-arm", "apple", "intel-mac", "chromebook", "arm", "unsure"]);
   const gpu = BEGINNER_QUESTIONS.find((q) => q.id === "gpu")!;
   expect(beginnerOptions(gpu).map(([v]) => v)).toEqual(["nvidia", "nvidia-old", "amd", "intel", "unsure"]);
 });
@@ -85,19 +87,17 @@ test("GPU names read normally and Intel Mac advice isn't repeated in the caveat"
   expect(mac.caveat).not.toMatch(/Intel Mac/);
 });
 
-test("dead ends explain the actual answer and point to matches where we have them", () => {
+test("compatibility outcomes explain the specific hardware", () => {
   const unsure = beginnerRecommendation({ ...everyday, machine: "unsure" }, known);
   expect(unsure.kind === "compatibility-check" && unsure.title).toBe("Find out which computer you have");
-  expect(unsure.kind === "compatibility-check" && unsure.advanced).toBeNull();
   const old32 = beginnerRecommendation({ ...everyday, machine: "pc32" }, known);
-  expect(old32.kind === "compatibility-check" && old32.advanced).toMatch(/^\/pick\/\?a=\d+$/);
+  expect(old32.kind === "compatibility-check" && old32.title).toBe("Check your 32-bit PC first");
   const arm = beginnerRecommendation({ ...everyday, machine: "arm" }, known);
   expect(arm.kind === "compatibility-check" && arm.title).toBe("Use your board's own system");
-  const chromebook = beginnerRecommendation({ ...everyday, origin: "chromeos" }, known);
+  const chromebook = beginnerRecommendation({ ...everyday, machine: "chromebook" }, known);
   expect(chromebook.kind === "compatibility-check" && chromebook.title).toBe("Check your Chromebook first");
-  expect(chromebook.kind === "compatibility-check" && chromebook.advanced).toBeTruthy();
   const tiny = beginnerRecommendation({ ...everyday, purpose: "older", ram: "1" }, known);
-  expect(tiny.kind === "compatibility-check" && tiny.advanced).toBeTruthy();
+  expect(tiny.kind === "compatibility-check" && tiny.title).toBe("Check memory and hardware requirements");
 });
 
 test("advanced links carry the short-quiz answers as a beginner on that computer", () => {
@@ -105,6 +105,9 @@ test("advanced links carry the short-quiz answers as a beginner on that computer
   const a = decodeAnswers(new URLSearchParams(href.split("?")[1]).get("a"));
   expect(a).toMatchObject({ from: "windows", use: "old-hw", level: "new", device: "pc32", ram: 1 });
   expect(advancedResultsHref({ origin: "windows", machine: "unsure", purpose: "everyday" })).toBeNull();
+  expect(advancedResultsHref({ ...everyday, machine: "win-arm" })).toBeNull();
+  const gaming = advancedResultsHref({ ...everyday, purpose: "gaming", gpu: "nvidia-old" })!;
+  expect(decodeAnswers(new URLSearchParams(gaming.split("?")[1]).get("a"))).toMatchObject({ device: "pc", use: "gaming", gpu: "nvidia-old" });
   // Someone already on Linux isn't assumed to be a beginner.
   expect(decodeAnswers(new URLSearchParams(advancedResultsHref({ origin: "linux", machine: "pc32", purpose: "everyday" })!.split("?")[1]).get("a")).level).toBeUndefined();
 });

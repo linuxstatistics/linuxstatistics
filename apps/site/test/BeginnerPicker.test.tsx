@@ -12,10 +12,11 @@ test("pointer selection auto-advances to a guide-first result and keeps heading 
   await user.click(screen.getByRole("button", { name: "Continue" }));
   expect(screen.getByRole("alert")).toHaveTextContent("Choose an answer");
   await user.click(screen.getByLabelText("Windows"));
-  await user.click(screen.getByLabelText("A regular 64-bit PC"));
+  await user.click(screen.getByLabelText("Intel or AMD PC (64-bit)"));
   await user.click(screen.getByLabelText("Web, email and everyday tasks"));
   expect(screen.getByRole("heading", { name: "A good place to start: mint" })).toHaveFocus();
   expect(screen.getByRole("link", { name: "Getting started with mint" })).toHaveAttribute("href", "/switch/getting-started/?distro=mint");
+  expect(screen.getByRole("link", { name: "Explore alternatives in the advanced quiz" })).toHaveAttribute("href", "/pick/?a=1111&edit=1");
   await user.click(screen.getByRole("button", { name: "Edit answers" }));
   expect(screen.getByLabelText("Windows")).toBeChecked();
 });
@@ -49,7 +50,7 @@ test("browser history restores a prior question rather than jumping to results",
   const user = userEvent.setup();
   render(<BeginnerPicker distros={distros} staticPairs={[]} />);
   await user.click(screen.getByLabelText("Windows"));
-  await user.click(screen.getByLabelText("A regular 64-bit PC"));
+  await user.click(screen.getByLabelText("Intel or AMD PC (64-bit)"));
   act(() => {
     history.replaceState({ beginnerStep: 1, beginnerDone: false }, "", "/pick/?v=1&origin=windows");
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -75,5 +76,18 @@ test("a 32-bit PC dead end links to matching distros in the advanced quiz", () =
   history.replaceState(null, "", "/pick/?v=1&origin=windows&machine=pc32&purpose=everyday");
   render(<BeginnerPicker distros={distros} staticPairs={[]} />);
   expect(screen.getByRole("heading", { name: "Check your 32-bit PC first" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /See distros that fit this computer/ })).toHaveAttribute("href", expect.stringMatching(/^\/pick\/\?a=\d+$/));
+  expect(screen.getByRole("link", { name: "Explore alternatives in the advanced quiz" })).toHaveAttribute("href", expect.stringMatching(/^\/pick\/\?a=\d+&edit=1$/));
+});
+
+test.each([
+  ["nvidia", "A good place to start: bazzite", "Choose your Bazzite image", "https://bazzite.gg/#image-picker"],
+  ["nvidia-old", "Check your graphics first", "Check GPU and image", "https://bazzite.gg/#image-picker"],
+  ["unsure", "Identify your graphics first", "Find your graphics model", "/switch/getting-started/#hardware"],
+])("gaming result for %s leads with the right check and offers alternatives", (gpu, heading, action, href) => {
+  history.replaceState(null, "", `/pick/?v=1&origin=windows&machine=pc&purpose=gaming&gpu=${gpu}`);
+  render(<BeginnerPicker distros={distros} staticPairs={[]} />);
+  expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: action })).toHaveAttribute("href", href);
+  expect(screen.queryByRole("link", { name: "Official download" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Explore alternatives in the advanced quiz" })).toHaveAttribute("href", expect.stringMatching(/^\/pick\/\?a=\d+&edit=1$/));
 });
