@@ -66,7 +66,7 @@ export const DISTRO_MARKS: Record<string, DistroMarkEntry> = {
   "slackware": { icon: "slackware", title: "Slackware", hex: "000000", source: "https://en.wikipedia.org/wiki/Slackware" },
   "sle": { icon: "suse", title: "SUSE", hex: "0C322C", source: "https://brand.suse.com" },
   "solus": { icon: "solus", title: "Solus", hex: "5294E2", source: "https://getsol.us/branding/" },
-  "tails": { icon: "tails", title: "Tails", hex: "56347C", source: "https://tails.boum.org/contribute/how/promote/material/logo/" },
+  "tails": { icon: "tails", title: "Tails", hex: "56347C", source: "https://tails.net/contribute/how/promote/logo/" },
   "talos": { icon: "talos", title: "Talos", hex: "FF7300", source: "https://github.com/siderolabs/talos/blob/e3fda049fee62f3c5cef4ae08eaf848826a6dbed/website/assets/icons/logo.svg" },
   "truenas": { icon: "truenas", title: "TrueNAS", hex: "0095D5", source: "https://www.truenas.com" },
   "ubuntu": { icon: "ubuntu", title: "Ubuntu", hex: "E95420", source: "https://design.ubuntu.com/resources" },
@@ -158,5 +158,5 @@ export const DISTRO_IMAGES: Record<string, DistroImageEntry> = {
   whonix: { file: "whonix.png", source: "https://www.whonix.org/apple-touch-icon.png", license: "Trademark, identify-only", author: "Whonix project (Official website icon)" },
   // Official icons added 2026-11-18.
   anduin: { file: "anduin.png", source: "https://www.anduinos.com/favicon.svg", license: "Trademark, identify-only", author: "AnduinOS project (Official website icon)" },
-  ubuntustudio: { file: "ubuntustudio.png", source: "https://ubuntustudio.org/wp-content/uploads/fbrfg/favicon.svg", license: "Trademark, identify-only", author: "Ubuntu Studio project (Official website icon)" },
+  ubuntustudio: { file: "ubuntustudio.png", source: "https://www.ubuntustudio.org/assets/archive/favicon-d6757a5217.svg", license: "Trademark, identify-only", author: "Ubuntu Studio project (Official website icon)" },
 };

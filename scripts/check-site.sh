@@ -38,7 +38,7 @@ check sponsors/index.html "doesn't buy" "sponsors page renders"
 # Headline and Guide rates are quoted by email, never published; only a tier with a self-serve
 # Stripe link (Supporter) shows its price, inside its own buy line. Scripts are removed
 # one block at a time (the HTML is one line, so a greedy match would swallow the page).
-if perl -0pe 's/<script\b.*?<\/script>//gs; s/<p class="tier-buy".*?<\/p>//gs' "$DIST/sponsors/index.html" | grep -qE '\$[0-9]'; then echo "FAIL: sponsors page shows a price outside the self-serve buy line"; fail=1; else echo "ok:   sponsors page shows no quoted prices"; fi
+if perl -0pe 's/<script\b.*?<\/script>//gs; s/<p class="tier-buy".*?<\/p>//gs' "$DIST/sponsors/index.html" | grep -E '\$[0-9]' >/dev/null; then echo "FAIL: sponsors page shows a price outside the self-serve buy line"; fail=1; else echo "ok:   sponsors page shows no quoted prices"; fi
 check suggest/index.html 'Suggestions' "suggest page renders"
 check data/index.html 'CC BY 4.0' "open data page renders"
 check data/index.html '/api/v1/distros' "open data page documents the v1 API"
@@ -69,9 +69,9 @@ check can-i-run/gta-vi/index.html 'id="ledger"' "Miami PC page has the evidence 
 # The page body (between the hero and the site footer band) links to reporting only: never code hosts,
 # chat servers or file hosts. github.com is allowed only for Proton's own DXVK and VKD3D-Proton pages.
 miami_body=$(tr '\n' ' ' < "$DIST/can-i-run/gta-vi/index.html" | sed -e 's/.*class="miami miami-page"//' -e 's/class="signup-band".*//')
-if printf '%s' "$miami_body" | grep -q 'class="miami-board"'; then echo "ok:   Miami PC page body found for the link checks"; else echo "FAIL: Miami PC page body not found (link checks would pass on nothing)"; fail=1; fi
-if printf '%s' "$miami_body" | grep -oE 'href="https?://[^"]+"' | grep -qiE '//([a-z0-9-]+\.)*(gitlab\.com|codeberg\.org|discord\.(gg|com)|t\.me|reddit\.com|x\.com|twitter\.com|4chan\.org|mega\.nz|mediafire\.com)([/"])'; then echo "FAIL: Miami PC page body links to a chat, social or file host"; fail=1; else echo "ok:   Miami PC page body links no chat, social or file hosts"; fi
-if printf '%s' "$miami_body" | grep -oE 'href="https?://([a-z0-9-]+\.)*github(usercontent)?\.com[^"]*"' | grep -vE 'github\.com/(doitsujin/dxvk|HansKristian-Work/vkd3d-proton)"' | grep -q .; then echo "FAIL: Miami PC page body links to a GitHub repo other than DXVK or VKD3D-Proton"; fail=1; else echo "ok:   Miami PC page body links no project repos"; fi
+if grep -q 'class="miami-board"' <<< "$miami_body"; then echo "ok:   Miami PC page body found for the link checks"; else echo "FAIL: Miami PC page body not found (link checks would pass on nothing)"; fail=1; fi
+if grep -oE 'href="https?://[^"]+"' <<< "$miami_body" | grep -iE '//([a-z0-9-]+\.)*(gitlab\.com|codeberg\.org|discord\.(gg|com)|t\.me|reddit\.com|x\.com|twitter\.com|4chan\.org|mega\.nz|mediafire\.com)([/"])' >/dev/null; then echo "FAIL: Miami PC page body links to a chat, social or file host"; fail=1; else echo "ok:   Miami PC page body links no chat, social or file hosts"; fi
+if grep -oE 'href="https?://([a-z0-9-]+\.)*github(usercontent)?\.com[^"]*"' <<< "$miami_body" | grep -vE 'github\.com/(doitsujin/dxvk|HansKristian-Work/vkd3d-proton)"' >/dev/null; then echo "FAIL: Miami PC page body links to a GitHub repo other than DXVK or VKD3D-Proton"; fail=1; else echo "ok:   Miami PC page body links no project repos"; fi
 check can-i-run/gta-vi/index.html 'class="miami-more"' "Miami PC page tucks older reports behind a toggle"
 check can-i-run/gta-vi/index.html 'class="miami-gaming"' "Miami PC page has the Linux gaming links"
 if grep -qE '<details[^>]*[[:space:]]open([[:space:]=>])' "$DIST/can-i-run/gta-vi/index.html"; then echo "FAIL: Miami PC page questions should start collapsed"; fail=1; else echo "ok:   Miami PC page questions start collapsed"; fi
@@ -83,12 +83,13 @@ check best/gaming/index.html 'href="/can-i-run/gta-vi/"' "gaming page links the 
 # Plain bash comparison: the build image has no cmp.
 [ -f "$DIST/sitemap.xml" ] && [ "$(cat "$DIST/sitemap.xml")" = "$(cat "$DIST/sitemap-index.xml")" ] && echo "ok:   /sitemap.xml is the sitemap index" || { echo "FAIL: /sitemap.xml missing or differs from sitemap-index.xml"; fail=1; }
 # lastmod is the content date, never the build time: a whole day (the writer adds T00:00:00.000Z), no time of day.
-if grep -oE '<lastmod>[^<]*</lastmod>' "$DIST"/sitemap-[0-9]*.xml | grep -qvE '<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}(T00:00:00\.000Z)?</lastmod>'; then echo "FAIL: sitemap lastmod carries a build timestamp"; fail=1; else echo "ok:   sitemap lastmod values are dates"; fi
+if grep -hoE '<lastmod>[^<]*</lastmod>' "$DIST"/sitemap-[0-9]*.xml | grep -vE '<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}(T00:00:00\.000Z)?</lastmod>' >/dev/null; then echo "FAIL: sitemap lastmod carries a build timestamp"; fail=1; else echo "ok:   sitemap lastmod values are dates"; fi
 grep -q '<loc>https://[^<]*/articles/how-we-rank-distros/</loc><lastmod>[0-9]' "$DIST"/sitemap-[0-9]*.xml && echo "ok:   articles have a lastmod" || { echo "FAIL: article without lastmod in the sitemap"; fail=1; }
 # The islands' list is internal: disallowed for crawlers and never in the sitemap.
 check robots.txt 'Disallow: /lists/' "robots.txt disallows /lists/"
 # Vercel 301s every extensionless path to its slash URL (scripts/vercel-build.mjs), so no file may lack an extension.
-if find "$DIST" -type f ! -name '*.*' | grep -q .; then echo "FAIL: extensionless file in the build (would be redirected): $(find "$DIST" -type f ! -name '*.*' | head -3 | tr '\n' ' ')"; fail=1; else echo "ok:   no extensionless files in the build"; fi
+extensionless=$(find "$DIST" -type f ! -name '*.*' | sed -n '1,3p')
+if [ -n "$extensionless" ]; then echo "FAIL: extensionless files in the build (would be redirected):"; echo "$extensionless"; fail=1; else echo "ok:   no extensionless files in the build"; fi
 # Stripe and the footer send people to /contact/, so it must exist and name the support address.
 check contact/index.html 'mailto:hello@linuxstatistics.com?subject=Account' "contact page names the support address"
 # The any-pair compare view (/compare/?a=…&b=…) duplicates the prerendered pairs.
@@ -97,7 +98,7 @@ check robots.txt 'Disallow: /compare/?' "robots.txt disallows compare query URLs
 if out=$(python3 "$(dirname "$0")/check-meta.py" "$DIST"); then echo "ok:   ${out##*$'\n'}"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
 # A bare `animation:` shorthand minifies to `animation:none` and silently kills
 # the named keyframes set elsewhere (seen on the brand mark, 2026-11-18).
-if grep -oE '^[^@]*\{[^}]*animation:none' "$DIST"/_astro/*.css 2>/dev/null | grep -qv 'prefers-reduced-motion'; then
+if grep -oE '^[^@]*\{[^}]*animation:none' "$DIST"/_astro/*.css 2>/dev/null | grep -v 'prefers-reduced-motion' >/dev/null; then
   echo "FAIL: minified CSS has animation:none outside reduced-motion (bare animation shorthand?)"; fail=1
 else echo "ok:   no animation:none outside reduced-motion blocks"; fi
 check lists/distros.json '"fields":\["slug","name"' "islands' distro list is built"
@@ -109,7 +110,7 @@ if [ -n "$big" ]; then echo "FAIL: pages over 100 KB:"; echo "$big"; fail=1; els
 if python3 -c 'import json,re,sys; s=open(sys.argv[1]).read(); o=[n for b in re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>",s,re.S) for n in (json.loads(b).get("@graph") or [json.loads(b)]) if n.get("@type")=="Organization" and n.get("description")]; sys.exit(0 if o and all(o[0].get(k) for k in ("name","url","logo","description","contactPoint")) and len(o[0].get("sameAs",[]))>=3 else 1)' "$DIST/index.html"; then echo "ok:   Organization has name, url, logo, description, contactPoint and 3+ sameAs"; else echo "FAIL: Organization JSON-LD incomplete"; fail=1; fi
 [ -f "$DIST/404.html" ] && echo "ok:   404 page" || { echo "FAIL: 404 page missing"; fail=1; }
 # External links must open in a new tab (keep visitors on the site).
-same_tab=$(grep -rhoE '<a [^>]*href="https?://[^"]*"[^>]*>' "$DIST" --include=*.html | grep -v 'target="_blank"' | grep -v 'href="https://linuxstatistics.com' | sort -u | head -5 || true)
+same_tab=$(grep -rhoE '<a [^>]*href="https?://[^"]*"[^>]*>' "$DIST" --include=*.html | grep -v 'target="_blank"' | grep -v 'href="https://linuxstatistics.com' | sort -u | sed -n '1,5p' || true)
 if [ -n "$same_tab" ]; then echo "FAIL: external links without target=\"_blank\":"; echo "$same_tab"; fail=1; else echo "ok:   external links open in a new tab"; fi
 # Open data never carries third-party ranking data.
 if grep -qiE 'rank_|hits_per_day|hitsPerDay|distrowatch|index_value' "$DIST/data/distros.json" "$DIST/data/distros.csv"; then echo "FAIL: open data carries ranking fields"; fail=1; else echo "ok:   open data has no ranking fields"; fi
@@ -184,7 +185,7 @@ for f in "$DIST"/articles/*/index.html; do
   grep -q 'class="hub-start"' "$f" || continue
   if grep -q 'name="robots" content="noindex"' "$f"; then
     # No match is the good case; grep exits 1 then, so don't let set -e stop the script.
-    linked=$(grep -rl "href=\"/articles/$t/\"" "$DIST" --include=index.html 2>/dev/null | grep -v "^$DIST/articles/$t/index.html$" | head -3 || true)
+    linked=$(grep -rl "href=\"/articles/$t/\"" "$DIST" --include=index.html 2>/dev/null | grep -v "^$DIST/articles/$t/index.html$" | sed -n '1,3p' || true)
     if [ -n "$linked" ]; then echo "FAIL: thin hub /articles/$t/ is linked from:"; echo "$linked"; fail=1; fi
     if grep -q "/articles/$t/<" "$DIST"/sitemap-*.xml; then echo "FAIL: thin hub /articles/$t/ is in the sitemap"; fail=1; fi
   fi
@@ -211,8 +212,10 @@ fi
 # Drafts never reach a production build.
 if grep -rlqE 'article-draft-banner|article-draft-tag|Draft, not published' "$DIST/articles" 2>/dev/null; then echo "FAIL: a draft article is in the build"; fail=1; else echo "ok:   no draft articles in the build"; fi
 # Privacy promise: visitors who never sign in get no Clerk script, host or key in any page. Clerk loads on demand from JS.
-if grep -rIlE --include='*.html' -i '<(script|link)[^>]*clerk|data-clerk|window\.Clerk|clerk\.accounts\.dev|clerk-js|clerk\.browser|pk_(test|live)_' "$DIST" | grep -q .; then
-  echo "FAIL: built HTML references a Clerk script, host or key:"; grep -rIlE --include='*.html' -i '<(script|link)[^>]*clerk|data-clerk|window\.Clerk|clerk\.accounts\.dev|clerk-js|clerk\.browser|pk_(test|live)_' "$DIST" | head -5; fail=1
+if clerk_pages=$(grep -rIlE --include='*.html' -i '<(script|link)[^>]*clerk|data-clerk|window\.Clerk|clerk\.accounts\.dev|clerk-js|clerk\.browser|pk_(test|live)_' "$DIST"); then
+  echo "FAIL: built HTML references a Clerk script, host or key:"; sed -n '1,5p' <<< "$clerk_pages"; fail=1
+elif [ "$?" -ne 1 ]; then
+  echo "FAIL: could not check built HTML for Clerk references"; fail=1
 else echo "ok:   no built HTML loads Clerk eagerly"; fi
 echo "distro pages: $(ls "$DIST/distro" | wc -l | tr -d ' ')"
 exit $fail
