@@ -20,18 +20,20 @@ export function QuizCountNote({ quiz, code, topKey, fresh }: { quiz: QuizKind; c
 
   if (state === "idle") return null;
   return (
-    <p className="quiz-count-note" aria-live="polite">
-      {state === "gpc" && <>Your browser asks sites not to share data, so we didn't count this quiz. </>}
-      {state === "counted" && (
-        <>
-          We counted this quiz anonymously (answers and top match, no IP or cookie) to improve it and publish totals.{" "}
-          <button type="button" className="link-button" onClick={() => { if (token) void uncountQuiz(token); setState("undone"); }}>
+    <div className="quiz-count-note">
+      <p aria-live="polite">
+        {state === "gpc" && "Your browser asks sites not to share data, so we didn't count this quiz."}
+        {state === "counted" && "We counted this quiz anonymously (answers and top match, no IP or cookie) to improve it and publish totals."}
+        {state === "undone" && "Removed. This quiz isn't counted."}
+      </p>
+      <div className="quiz-count-actions">
+        {state === "counted" && (
+          <button type="button" onClick={() => { if (token) void uncountQuiz(token); setState("undone"); }}>
             Don't count my answers
-          </button>{" "}
-        </>
-      )}
-      {state === "undone" && <>Removed. This quiz isn't counted. </>}
-      <a href="/privacy/#quiz">Privacy</a>
-    </p>
+          </button>
+        )}
+        <a href="/privacy/#quiz">Quiz privacy</a>
+      </div>
+    </div>
   );
 }
