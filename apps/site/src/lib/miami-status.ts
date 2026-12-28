@@ -14,7 +14,7 @@ import { ANTI_CHEAT_LINKS } from "./hardware-notes";
  */
 export const ALLOWED_SOURCE_HOSTS = ["rockstargames.com", "notebookcheck.net", "decrypt.co", "xda-developers.com", "videocardz.com", "tweaktown.com", "techradar.com", "heise.de", "bbc.com", "gamesradar.com"] as const;
 
-export const STATUS_REVIEWED = "2026-12-25";
+export const STATUS_REVIEWED = "2026-12-28";
 
 /** When the page first went up (YYYY-MM-DD). */
 export const MIAMI_PUBLISHED = "2026-11-24";
@@ -45,6 +45,34 @@ export interface Evidence {
 
 /** Newest first. */
 export const EVIDENCE: readonly Evidence[] = [
+  {
+    id: "press-2026-12-26-unreleased-build-demo",
+    date: "2026-12-26",
+    track: "community",
+    text: "Notebookcheck reviewed a 50-second clip of an unreleased unofficial PC build. It averaged about 58 frames per second on an RTX 5090 at 4K output with upscaling and no frame generation. The clip showed sparse traffic and pedestrians and a stutter lasting over half a second. The test does not establish stable play or Linux compatibility.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "Notebookcheck",
+      href: "https://www.notebookcheck.net/Unreleased-GTA-VI-build-nears-60-FPS-at-4K-DLSS-Quality-on-an-RTX-5090-but-suffers-from-9-FPS-lows.1488769.0.html",
+    },
+    short: "Notebookcheck (Dec 26 demo)",
+  },
+  {
+    id: "press-2026-12-26-windows-effort-ended",
+    date: "2026-12-26",
+    track: "community",
+    text: "Notebookcheck reports that the developer of a prominent unofficial Windows effort ended the project on Dec 24, two days after a Take-Two takedown removed its code from a hosting platform. The developer did not give a reason for ending the project.",
+    kind: "press",
+    confidence: "reported",
+    linux: false,
+    source: {
+      name: "Notebookcheck",
+      href: "https://www.notebookcheck.net/Unreleased-GTA-VI-build-nears-60-FPS-at-4K-DLSS-Quality-on-an-RTX-5090-but-suffers-from-9-FPS-lows.1488769.0.html",
+    },
+    short: "Notebookcheck (Dec 26 shutdown)",
+  },
   {
     id: "press-2026-12-22-steam-deck-local-run",
     date: "2026-12-22",
