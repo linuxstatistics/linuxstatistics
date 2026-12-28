@@ -4,7 +4,7 @@ import PickRestore from "../../../components/PickRestore.astro";
 import { DistroPicker } from "../../../components/DistroPicker";
 import { loadDistros } from "../../../lib/data";
 import { PROFILES } from "../../../lib/picker-profiles";
-import { compareSlug, popularPairs } from "../../../lib/compare";
+import { compareSlug, publishedPairs } from "../../../lib/compare";
 
 export async function getStaticPaths() {
   const list = await loadDistros();
@@ -17,7 +17,7 @@ const { name, blurb } = Astro.props as { name: string; blurb: string };
 const list = await loadDistros();
 const keys = new Set(PROFILES.map((p) => p.key));
 const distros = list.filter((d) => keys.has(d.slug)).map((d) => ({ slug: d.slug, name: d.name, rank: d.rank, rankTrend: d.rankTrend }));
-const staticPairs = popularPairs(list).map(([a, b]) => compareSlug(a, b));
+const staticPairs = publishedPairs(list).map(([a, b]) => compareSlug(a, b));
 const image = new URL(`/pick/match/${slug}.png`, Astro.site).href;
 ---
 

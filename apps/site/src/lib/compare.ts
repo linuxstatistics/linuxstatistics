@@ -42,27 +42,34 @@ export function featuredPairs(items: Pick<DistroListItem, "slug">[]): [string, s
   return FEATURED_PAIRS.filter(([a, b]) => known.has(a) && known.has(b)).map(([a, b]) => [a, b]);
 }
 
-/**
- * The pairs we prerender: the featured pairs, then every pair among the
- * 12-month top N (N=10 gives 45). Only the featured ones are listed on /compare/.
- */
-export function popularPairs(items: DistroListItem[], topN = 10): [string, string][] {
-  const ranked = items
-    .filter((d): d is DistroListItem & { rank: number } => d.rank !== null)
-    .sort((a, b) => a.rank - b.rank)
-    .slice(0, topN);
-  const seen = new Set<string>();
-  const out: [string, string][] = [];
+// Freeze the pairs already in the sitemap, and retain older pairs found in Search Console.
+// Ranks can change on every build; they must not decide whether a published URL exists.
+const PUBLISHED_GROUP = ["arch", "bazzite", "chromeos", "debian", "fedora", "mint", "nixos", "omarchy", "popos", "ubuntu"];
+const RESTORED_PAIRS: readonly [string, string][] = [
+  ["arch", "cachyos"],
+  ["bazzite", "opensuse"],
+  ["cachyos", "debian"],
+  ["cachyos", "fedora"],
+  ["cachyos", "mint"],
+  ["cachyos", "ubuntu"],
+  ["chromeos", "zorin"],
+  ["debian", "mx"],
+  ["fedora", "mx"],
+  ["fedora", "zorin"],
+  ["freebsd", "mint"],
+];
+
+export function publishedPairs(items: Pick<DistroListItem, "slug">[]): [string, string][] {
+  const known = new Set(items.map((d) => d.slug));
+  const pairs = new Map<string, [string, string]>();
   const add = (a: string, b: string) => {
-    if (a === b) return;
-    const key = compareSlug(a, b);
-    if (seen.has(key)) return;
-    seen.add(key);
-    out.push([a, b].sort() as [string, string]);
+    if (!known.has(a) || !known.has(b)) return;
+    pairs.set(compareSlug(a, b), a < b ? [a, b] : [b, a]);
   };
-  for (const [a, b] of featuredPairs(items)) add(a, b);
-  for (let i = 0; i < ranked.length; i++) {
-    for (let j = i + 1; j < ranked.length; j++) add(ranked[i]!.slug, ranked[j]!.slug);
+  for (const [a, b] of FEATURED_PAIRS) add(a, b);
+  for (const [i, a] of PUBLISHED_GROUP.entries()) {
+    for (const b of PUBLISHED_GROUP.slice(i + 1)) add(a, b);
   }
-  return out;
+  for (const [a, b] of RESTORED_PAIRS) add(a, b);
+  return [...pairs.values()];
 }

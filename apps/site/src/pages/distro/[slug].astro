@@ -36,7 +36,7 @@ import { referenceFor } from "../../lib/reference-profiles";
 import { ReferenceCard } from "../../components/ReferenceCard";
 import { PROFILES } from "../../lib/picker-profiles";
 import { reasonsFor } from "../../lib/verdict";
-import { compareSlug, popularPairs } from "../../lib/compare";
+import { compareSlug, publishedPairs } from "../../lib/compare";
 import { compareSuggestions, neighbours, sameFamily } from "../../lib/related";
 import { FAMILY_LABELS } from "../../lib/families";
 import { loadDistro, loadDistros, loadMeta, mapLimit, indexDate } from "../../lib/data";
@@ -54,7 +54,7 @@ const { data, basedOn } = Astro.props as { data: DistroDetail; basedOn: Record<s
 const meta = await loadMeta();
 const list = await loadDistros();
 const baseName = data.basedOnSlug ? (list.find((d) => d.slug === data.basedOnSlug)?.name ?? null) : null;
-const staticPairs = new Set(popularPairs(list).map(([a, b]) => compareSlug(a, b)));
+const staticPairs = new Set(publishedPairs(list).map(([a, b]) => compareSlug(a, b)));
 const compare = compareSuggestions(list, data, staticPairs);
 const family = sameFamily(list, data, new Map(Object.entries(basedOn)));
 const near = neighbours(list, data.slug);

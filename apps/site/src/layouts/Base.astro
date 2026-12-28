@@ -8,7 +8,7 @@ import { FooterEmail } from "../components/FooterEmail";
 import { SponsorSlot } from "../components/SponsorSlot";
 import { SupporterRow } from "../components/SupporterRow";
 import { CommandMenu } from "../components/CommandMenu";
-import { compareSlug, popularPairs } from "../lib/compare";
+import { compareSlug, publishedPairs } from "../lib/compare";
 import { LIST_PATH, topSearchItems } from "../lib/distro-list";
 import { PressMenu } from "../components/PressMenu";
 import { loadDistros, loadMarketShare, loadMeta, indexDate } from "../lib/data";
@@ -49,7 +49,7 @@ const image = pageImage ?? new URL("/og.png", Astro.site).href;
 const [allDistros, marketShare, meta] = await Promise.all([loadDistros(), loadMarketShare(), loadMeta()]);
 // The empty menu shows the top 5; the full list loads when the menu opens.
 const jumpItems = topSearchItems(allDistros, 5);
-const staticPairs = popularPairs(allDistros).map(([a, b]) => compareSlug(a, b));
+const staticPairs = publishedPairs(allDistros).map(([a, b]) => compareSlug(a, b));
 // Data facts for the footer, shown on every page.
 const asOf = indexDate(meta);
 const asOfText = asOf ? new Date(`${asOf}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : null;

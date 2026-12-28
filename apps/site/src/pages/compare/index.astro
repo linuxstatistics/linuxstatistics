@@ -7,12 +7,12 @@ import SwitchSide from "../../components/SwitchSide.astro";
 import { CompareAny } from "../../components/CompareAny";
 import { loadDistros } from "../../lib/data";
 import { LIST_PATH, topSearchItems } from "../../lib/distro-list";
-import { compareSlug, featuredPairs, popularPairs } from "../../lib/compare";
+import { compareSlug, featuredPairs, publishedPairs } from "../../lib/compare";
 
 const list = await loadDistros();
 const names = new Map(list.map((d) => [d.slug, d.name]));
 // Every prerendered pair is reachable from the picker; only the common beginner questions are listed.
-const staticPairs = popularPairs(list);
+const staticPairs = publishedPairs(list);
 const pairs = featuredPairs(list);
 // Picker choices: the top distros in the HTML; the full list loads on first focus.
 const options = topSearchItems(list, 10);

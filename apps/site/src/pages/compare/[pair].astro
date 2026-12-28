@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro";
 import RankCredit from "../../components/RankCredit.astro";
 import { FAMILY_LABELS } from "../../lib/families";
 import { loadDistro, loadDistros, loadMeta, mapLimit, indexDate } from "../../lib/data";
-import { compareSlug, popularPairs } from "../../lib/compare";
+import { compareSlug, publishedPairs } from "../../lib/compare";
 import { formatRating } from "../../lib/rating";
 import { compareSuggestions } from "../../lib/related";
 import { ComparePicker } from "../../components/ComparePicker";
@@ -32,7 +32,7 @@ import { LIST_PATH, topSearchItems } from "../../lib/distro-list";
 
 export async function getStaticPaths() {
   const list = await loadDistros();
-  const pairs = popularPairs(list);
+  const pairs = publishedPairs(list);
   const keys = [...new Set(pairs.flat())];
   const details = new Map((await mapLimit(keys, 8, loadDistro)).map((d) => [d.slug, d]));
   return pairs.map(([a, b]) => ({
@@ -45,7 +45,7 @@ const { a, b } = Astro.props as { a: DistroDetail; b: DistroDetail };
 const meta = await loadMeta();
 const list = await loadDistros();
 const nameOf = new Map(list.map((d) => [d.slug, d.name]));
-const staticPairs = new Set(popularPairs(list).map(([x, y]) => compareSlug(x, y)));
+const staticPairs = new Set(publishedPairs(list).map(([x, y]) => compareSlug(x, y)));
 const thisPair = compareSlug(a.slug, b.slug);
 // Related pairs: each side against its other likely rivals, minus this page.
 const related = [...compareSuggestions(list, a, staticPairs, 5), ...compareSuggestions(list, b, staticPairs, 5)]

@@ -61,11 +61,11 @@ export const BEST_TOPICS: BestTopic[] = [
     label: "NVIDIA GPUs",
     answers: { gpu: "nvidia", updates: "any" },
     qualifies: (p) => p.nvidia === "excellent" || p.nvidia === "good",
-    lead: "For computers with an NVIDIA card: drivers installed for you, or easy to add from the distro itself.",
+    lead: "Choose a Linux distro and installer for your NVIDIA GPU. Compare modern and legacy cards, Secure Boot, hybrid laptops, and rollback.",
     why: "They install the NVIDIA driver for you, or make it easy to add from the distro itself.",
     faq: [
       { q: "Does Linux work with NVIDIA cards?", a: "Yes. NVIDIA's own driver works on Linux; the difference between distros is whether it's installed for you or one step away." },
-      { q: "What about older NVIDIA cards?", a: "GTX 10-series and older need NVIDIA's 580 legacy driver. Fixed-release distros keep it working longer than rolling ones." },
+      { q: "What about older NVIDIA cards?", a: "NVIDIA's 580 branch is the last to support GTX 900 and GTX 10-series cards. Most GTX 700-series and earlier cards need an older driver or Nouveau. Check the exact GPU model before picking an installer." },
     ],
     related: ["gaming", "ai", "developers"],
   },

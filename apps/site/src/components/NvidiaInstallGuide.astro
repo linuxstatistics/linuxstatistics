@@ -1,0 +1,39 @@
+---
+import { OLD_NVIDIA_NOTE } from "../lib/hardware-notes";
+
+const external = { target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-description", title: "Opens in a new tab" };
+---
+
+<section aria-labelledby="nvidia-install">
+  <h2 id="nvidia-install">Which installer should you use?</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Your GPU</th><th scope="col">Bazzite</th><th scope="col">Pop!_OS 26.04 LTS</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">GTX 16-series or RTX</th>
+          <td>Use the modern NVIDIA desktop image (<code>-nvidia-open</code>).</td>
+          <td>Use the <a href="https://system76.com/download-pop/" {...external}>NVIDIA ISO</a>.</td>
+        </tr>
+        <tr>
+          <th scope="row">GTX 900 or GTX 10-series</th>
+          <td>Use the legacy NVIDIA desktop image (<code>-nvidia</code>). It also covers some Maxwell cards such as the GTX 750 Ti.</td>
+          <td>Use the standard ISO. Check which legacy driver is available for your exact card before installing.</td>
+        </tr>
+        <tr>
+          <th scope="row">Kepler and earlier</th>
+          <td>No supported proprietary driver on Bazzite. Nouveau may work on a standard image, with limits.</td>
+          <td>Check Linux support for the exact card before choosing a distro. The current NVIDIA ISO doesn't cover these GPUs.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://docs.bazzite.gg/General/FAQ/#are-nvidia-graphics-card-drivers-pre-installed" {...external}>Bazzite’s GPU guide</a> lists the supported generations. Its download picker also checks whether Steam Gaming Mode is an option for your hardware.</p>
+  <ul>
+    <li><strong>Secure Boot and rollback:</strong> Bazzite supports Secure Boot after you <a href="https://docs.bazzite.gg/General/Installation_Guide/secure_boot/" {...external}>enroll the Universal Blue key</a>. Its image updates include the driver and let you roll back. <a href="https://system76.com/support/install-pop/" {...external}>System76 asks you to disable Secure Boot</a> before installing Pop!_OS.</li>
+    <li><strong>Hybrid laptops:</strong> Pop!_OS’s COSMIC desktop <a href="https://system76.com/support/graphics-switch-pop/" {...external}>runs in hybrid mode</a> and lets you choose a GPU per app. Before switching, check that your external display and suspend/resume work on your hardware.</li>
+    <li><strong>Older cards:</strong> {OLD_NVIDIA_NOTE}</li>
+  </ul>
+</section>

@@ -3,6 +3,7 @@
  * Each one cites the page it rests on; re-check them when HARDWARE_REVIEWED gets old.
  */
 export const HARDWARE_REVIEWED = "2026-11-15";
+export const NVIDIA_GUIDE_REVIEWED = "2026-12-28";
 
 export const HARDWARE_SOURCES = [
   { name: "NVIDIA legacy driver support (580 is the last for GTX 900/10-series)", href: "https://nvidia.custhelp.com/app/answers/detail/a_id/3142" },

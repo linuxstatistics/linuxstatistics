@@ -5,7 +5,7 @@ import { SponsorStack } from "../../components/SponsorStack";
 import { WINDOWS_10, SWITCH_PICKS, fmt } from "../../lib/switch";
 import { loadDistros, loadMarketShare } from "../../lib/data";
 import { latestLinuxShare } from "../../lib/marketShare";
-import { compareSlug, popularPairs } from "../../lib/compare";
+import { compareSlug, publishedPairs } from "../../lib/compare";
 
 const [list, marketShare] = await Promise.all([loadDistros(), loadMarketShare()]);
 const bySlug = new Map(list.map((d) => [d.slug, d]));
@@ -18,7 +18,7 @@ const starters = [...new Set([...SWITCH_PICKS.windows, ...SWITCH_PICKS.mac].map(
   .slice(0, 5);
 // Prerendered comparisons between two starter distros.
 const starterSet = new Set(starters.map((d) => d.slug));
-const pairs = popularPairs(list)
+const pairs = publishedPairs(list)
   .filter(([a, b]) => starterSet.has(a) && starterSet.has(b))
   .slice(0, 4);
 import RelatedArticles from "../../components/RelatedArticles.astro";

@@ -8,12 +8,12 @@ import { BeginnerPicker } from "../../components/BeginnerPicker";
 import { loadDistros } from "../../lib/data";
 import { PROFILES } from "../../lib/picker-profiles";
 import { beginnerRecommendation } from "../../lib/beginner-picker";
-import { compareSlug, popularPairs } from "../../lib/compare";
+import { compareSlug, publishedPairs } from "../../lib/compare";
 
 const list = await loadDistros();
 const keys = new Set(PROFILES.map((p) => p.key));
 const distros = list.filter((d) => keys.has(d.slug)).map((d) => ({ slug: d.slug, name: d.name, rank: d.rank, rankTrend: d.rankTrend }));
-const staticPairs = popularPairs(list).map(([a, b]) => compareSlug(a, b));
+const staticPairs = publishedPairs(list).map(([a, b]) => compareSlug(a, b));
 const bySlug = new Map(distros.map((d) => [d.slug, d]));
 const profiles = PROFILES.filter((p) => bySlug.has(p.key));
 // Static fallback for visitors without JavaScript (and a quick answer for search engines).
