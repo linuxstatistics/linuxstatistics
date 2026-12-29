@@ -11,9 +11,10 @@ import { compareSlug, featuredPairs, publishedPairs } from "../../lib/compare";
 
 const list = await loadDistros();
 const names = new Map(list.map((d) => [d.slug, d.name]));
-// Every prerendered pair is reachable from the picker; only the common beginner questions are listed.
 const staticPairs = publishedPairs(list);
 const pairs = featuredPairs(list);
+const featured = new Set(pairs.map(([a, b]) => compareSlug(a, b)));
+const morePairs = staticPairs.filter(([a, b]) => !featured.has(compareSlug(a, b)));
 // Picker choices: the top distros in the HTML; the full list loads on first focus.
 const options = topSearchItems(list, 10);
 ---
@@ -35,6 +36,16 @@ const options = topSearchItems(list, 10);
         <li><a href={`/compare/${compareSlug(a, b)}/`}>{names.get(a)} vs {names.get(b)}</a></li>
       ))}
     </ul>
+    {morePairs.length > 0 && (
+      <section aria-labelledby="more-comparisons">
+        <h2 id="more-comparisons">More distro comparisons</h2>
+        <ul class="pair-list">
+          {morePairs.map(([a, b]) => (
+            <li><a href={`/compare/${compareSlug(a, b)}/`}>{names.get(a)} vs {names.get(b)}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
     </div>
     <aside class="side" aria-label="More">
       <SponsorCard context="people comparing Linux distros" />

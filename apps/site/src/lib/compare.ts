@@ -34,6 +34,8 @@ export const FEATURED_PAIRS: readonly [string, string][] = [
   ["arch", "manjaro"],
   ["bazzite", "popos"],
   ["fedora", "opensuse"],
+  ["cachyos", "mint"],
+  ["arch", "ubuntu"],
 ];
 
 /** Featured pairs whose two distros are tracked, in display order (use compareSlug for the URL). */
@@ -50,7 +52,6 @@ const RESTORED_PAIRS: readonly [string, string][] = [
   ["bazzite", "opensuse"],
   ["cachyos", "debian"],
   ["cachyos", "fedora"],
-  ["cachyos", "mint"],
   ["cachyos", "ubuntu"],
   ["chromeos", "zorin"],
   ["debian", "mx"],

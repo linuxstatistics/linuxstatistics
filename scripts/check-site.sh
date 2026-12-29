@@ -96,6 +96,7 @@ check contact/index.html 'mailto:hello@linuxstatistics.com?subject=Account' "con
 check robots.txt 'Disallow: /compare/?' "robots.txt disallows compare query URLs"
 # Search-result lengths (Bing flags long titles and long or short descriptions). Limits in scripts/check-meta.py.
 if out=$(python3 "$(dirname "$0")/check-meta.py" "$DIST"); then echo "ok:   ${out##*$'\n'}"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
+if out=$(python3 "$(dirname "$0")/check-internal-links.py" "$DIST"); then echo "ok:   $out"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
 # A bare `animation:` shorthand minifies to `animation:none` and silently kills
 # the named keyframes set elsewhere (seen on the brand mark, 2026-11-18).
 if grep -oE '^[^@]*\{[^}]*animation:none' "$DIST"/_astro/*.css 2>/dev/null | grep -v 'prefers-reduced-motion' >/dev/null; then

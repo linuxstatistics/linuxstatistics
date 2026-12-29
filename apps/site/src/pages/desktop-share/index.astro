@@ -19,8 +19,8 @@ const s = (os: string, list = all) => list.find((x) => x.os === os)!;
 const linux = s("linux");
 const lead =
   first && last
-    ? `Linux went from ${linux.from.toFixed(2)}% of desktops in ${first.year} to ${linux.to.toFixed(2)}% in ${last.year}${last.months < 12 ? " so far" : ""}, ${linux.ratio} times as much. Windows fell ${Math.abs(s("windows").delta).toFixed(1)} points; macOS gained ${s("macos").delta.toFixed(1)}.`
-    : "";
+    ? `The yearly average for Linux went from ${linux.from.toFixed(2)}% in ${first.year} to ${linux.to.toFixed(2)}% in ${last.year}${last.months < 12 ? " so far" : ""}. Compare the Windows and macOS trends below.`
+    : "Compare the Linux, Windows, and macOS shares of worldwide desktop web traffic.";
 const sc = "https://gs.statcounter.com/os-market-share/desktop/worldwide";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -37,16 +37,16 @@ const jsonLd = {
 ---
 
 <Base
-  title="Linux vs Windows vs macOS desktop share | LinuxStatistics"
-  description="Compare worldwide desktop web traffic by operating system since 2009, with monthly StatCounter figures and yearly averages for Linux, Windows, and macOS."
+  title="Linux desktop market share | LinuxStatistics"
+  description="See the latest Linux share of worldwide desktop web traffic from StatCounter, plus yearly comparisons with Windows and macOS since 2009."
   jsonLd={jsonLd}
 >
   <div class="page">
     <div class="with-side">
       <div class="with-side-main">
-        <h1>Desktop share: Linux, Windows and macOS</h1>
-        <p class="lede">{lead}</p>
-        {latest && <p class="legal-meta">Latest month: Linux {latest.value.toFixed(2)}% ({latest.label}).</p>}
+        <h1>Linux desktop market share</h1>
+        {latest && <p class="lede">Linux accounted for <strong>{latest.value.toFixed(2)}% of worldwide desktop web traffic</strong> in {latest.label}, according to StatCounter. This is a share of page views, not a count of installed computers.</p>}
+        <p class={latest ? undefined : "lede"}>{lead}</p>
 
         <ShareCompare client:visible rows={rows} />
 

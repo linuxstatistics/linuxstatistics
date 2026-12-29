@@ -83,9 +83,13 @@ const switchFrom = (["windows", "mac"] as const).filter((f) =>
 const familyName = FAMILY_LABELS[data.family];
 const family_label = data.family === "independent" ? "independent" : `${familyName}-family`;
 
-const title = `${data.name}: who it's for, pros and cons | LinuxStatistics`;
 const based = baseName ? `, based on ${baseName}` : "";
-const description = `${data.name} (${familyName} family${based}): who it suits, pros and cons, popularity, GitHub activity and community ratings.`;
+const title = `${data.name}: ${notes ? "who it's for, pros and cons" : "distro overview and facts"} | LinuxStatistics`;
+const wikiParagraphs = data.description?.text.split(/\n\s*\n/).filter(Boolean) ?? [];
+const overview = profile?.blurb || (!data.description && ref ? ref.summary : blurb?.text ?? wikiParagraphs[0]);
+const description = notes ? `${data.name} (${familyName} family${based}): who it suits, pros and cons, popularity, GitHub activity and community ratings.`
+  : overview && overview.length >= 70 ? overview
+  : `${data.name} on LinuxStatistics: available project facts, source credits, and community activity.`;
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -143,8 +147,8 @@ const jsonLd = {
               <h2 class="visually-hidden">About {data.name}</h2>
               {profile?.blurb ? <p>{profile.blurb}</p> : !data.description && ref ? <p>{ref.summary}</p> : blurb ? <><p>{blurb.text}</p><p class="source-note">LinuxStatistics summary of <a href={blurb.source} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">the project's own website</a>. <a href={`/suggest/?kind=correction&subject=${data.slug}`}>Suggest a correction</a>.</p></> : data.description && (
                 <>
-                  <p>{data.description.text.split(/\n\s*\n/).filter(Boolean)[0]}</p>
-                  {data.description.text.split(/\n\s*\n/).filter(Boolean).length > 1 && <details><summary>Read the full introduction</summary>{data.description.text.split(/\n\s*\n/).filter(Boolean).slice(1).map((paragraph) => <p>{paragraph}</p>)}</details>}
+                  <p>{wikiParagraphs[0]}</p>
+                  {wikiParagraphs.length > 1 && <details><summary>Read the full introduction</summary>{wikiParagraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}</details>}
                   <p class="source-note">From <a href={`https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(data.description.title)}&oldid=${data.description.revisionId}`} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Wikipedia contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">CC BY-SA 4.0</a>. Introduction reproduced as plain text; retrieved {data.description.fetchedAt.slice(0, 10)}. <a href={`https://en.wikipedia.org/w/index.php?title=${encodeURIComponent(data.description.title)}&action=history`} target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">Article history</a>.</p>
                 </>
               )}

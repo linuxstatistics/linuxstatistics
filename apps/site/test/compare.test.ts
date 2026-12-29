@@ -20,7 +20,7 @@ test("parses compare slugs even when keys contain dashes", () => {
 
 test("published pairs survive ranking changes and still skip untracked distros", () => {
   const items = [item("arch", 2), item("cachyos", 10), item("mint", 1)];
-  const pairs = [["arch", "mint"], ["arch", "cachyos"], ["cachyos", "mint"]];
+  const pairs = [["cachyos", "mint"], ["arch", "mint"], ["arch", "cachyos"]];
   expect(publishedPairs(items)).toEqual(pairs);
   expect(publishedPairs([item("arch", 2), item("cachyos", 14), item("mint", null), item("new", 1)])).toEqual(pairs);
   expect(publishedPairs([item("arch", 2), item("mint", null)])).toEqual([["arch", "mint"]]);

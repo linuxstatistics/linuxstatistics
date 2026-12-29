@@ -34,7 +34,13 @@ export function detailRows(data: DistroDetail, baseName?: string | null, today?:
   if (data.family !== "other") {
     rows.push({ label: "Family", value: data.family === "independent" ? "Independent (not based on another distro)" : FAMILY_LABELS[data.family], chip: familyColor(data.family) });
   }
-  if (data.basedOnSlug) rows.push({ label: "Based on", value: baseName ?? data.basedOnSlug, href: `/distro/${data.basedOnSlug}/` });
+  if (data.basedOnSlug) {
+    rows.push({
+      label: "Based on",
+      value: baseName ?? data.basedOnSlug,
+      ...(baseName ? { href: `/distro/${data.basedOnSlug}/` } : {}),
+    });
+  }
   if (data.firstReleaseYear != null) rows.push({ label: "First released", value: String(data.firstReleaseYear) });
   const f = data.facts;
   if (f) {

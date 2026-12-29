@@ -1,5 +1,5 @@
 import type { DistroListItem } from "@linux-statistics/shared";
-import { compareSlug } from "./compare";
+import { compareSlug, FEATURED_PAIRS } from "./compare";
 
 export interface RelatedLink {
   slug: string;
@@ -51,8 +51,8 @@ export function compareHref(a: string, b: string, staticPairs: ReadonlySet<strin
 }
 
 /**
- * Comparisons worth offering from one distro: its base first, then its rank
- * neighbours, then the top of the chart. Prerendered pairs win ties.
+ * Comparisons worth offering from one distro: its base first, then featured
+ * pairs, rank neighbors and the top of the chart. Prefer published URLs.
  */
 export function compareSuggestions(
   items: DistroListItem[],
@@ -66,6 +66,10 @@ export function compareSuggestions(
     if (s && s !== self.slug && name.has(s) && !order.includes(s)) order.push(s);
   };
   push(self.basedOnSlug);
+  for (const [a, b] of FEATURED_PAIRS) {
+    if (a === self.slug) push(b);
+    if (b === self.slug) push(a);
+  }
   for (const d of neighbours(items, self.slug, 3)) push(d.slug);
   for (const d of items.filter((x) => x.rank != null).sort(byRank).slice(0, 10)) push(d.slug);
   const prerendered = order.filter((s) => staticPairs.has(compareSlug(self.slug, s)));

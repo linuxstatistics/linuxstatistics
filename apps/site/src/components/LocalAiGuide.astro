@@ -1,0 +1,15 @@
+---
+const external = { target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-description", title: "Opens in a new tab" };
+---
+
+<section aria-labelledby="local-ai-hardware">
+  <h2 id="local-ai-hardware">Choose by GPU or CPU</h2>
+  <dl>
+    <dt><strong>NVIDIA GPU</strong></dt>
+    <dd>Start with an Ubuntu LTS release listed in the <a href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/" {...external}>CUDA Linux installation guide</a> if your app needs CUDA. Check your exact GPU and driver version against the app’s requirements. For installer options, see our <a href="/best/nvidia/">NVIDIA distro guide</a>.</dd>
+    <dt><strong>AMD Radeon or Ryzen graphics</strong></dt>
+    <dd>Start with an Ubuntu release AMD lists for your hardware. Check the exact GPU or APU, distro release and kernel in <a href="https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/" {...external}>AMD’s Radeon and Ryzen documentation</a>, then check your app’s own list. The ability to drive a display doesn’t mean a card can run the app through ROCm.</dd>
+    <dt><strong>CPU only</strong></dt>
+    <dd>Keep a supported Linux distro you already know and try a small quantized model with <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md" {...external}>llama.cpp’s CPU backend</a>. Check system RAM for the model and its context; GPU paths instead need enough video memory for the parts they load onto the GPU.</dd>
+  </dl>
+</section>

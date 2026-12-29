@@ -7,6 +7,8 @@ import { SponsorNote } from "../../components/SponsorNote";
 import SwitchSide from "../../components/SwitchSide.astro";
 import MiamiCard from "../../components/MiamiCard.astro";
 import NvidiaInstallGuide from "../../components/NvidiaInstallGuide.astro";
+import LocalAiGuide from "../../components/LocalAiGuide.astro";
+import OldLaptopGuide from "../../components/OldLaptopGuide.astro";
 import RelatedArticles from "../../components/RelatedArticles.astro";
 import { BEST_TO_TOPIC } from "../../lib/article-topics";
 import { loadDistros } from "../../lib/data";
@@ -30,6 +32,9 @@ const byKey = new Map(profiles.map((p) => [p.key, p]));
 const picks = bestPicks(topic, profiles, rankOf);
 const indexable = isIndexable(picks);
 const isNvidiaGuide = topic.slug === "nvidia";
+const isAiGuide = topic.slug === "ai";
+const isOldLaptopGuide = topic.slug === "old-laptop";
+const hasHardwareGuide = isNvidiaGuide || isAiGuide || isOldLaptopGuide;
 const site = Astro.site!.href.replace(/\/$/, "");
 const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const names = picks.map((p) => bySlug.get(p.key)!.name);
@@ -39,12 +44,12 @@ const answer = top
   : topic.lead;
 const quizHref = `/pick/?a=${encodeAnswers(topic.answers)}&edit=1`;
 const faq = [
-  ...(top && !isNvidiaGuide ? [{ q: `What is the ${topic.title.replace(/^Best /, "best ").toLowerCase()}?`, a: `${top}${names.length > 1 ? `, then ${names.slice(1, 3).join(" and ")}` : ""}. ${byKey.get(picks[0]!.key)!.blurb}` }] : []),
+  ...(top && !hasHardwareGuide ? [{ q: `What is the ${topic.title.replace(/^Best /, "best ").toLowerCase()}?`, a: `${top}${names.length > 1 ? `, then ${names.slice(1, 3).join(" and ")}` : ""}. ${byKey.get(picks[0]!.key)!.blurb}` }] : []),
   ...topic.faq,
 ];
 const jsonLd = {
   "@graph": [
-    ...(picks.length ? [itemListNode(site, isNvidiaGuide ? topic.title : `${topic.title}, ${month}`, picks.map((p) => ({ name: bySlug.get(p.key)!.name, href: `/distro/${p.key}/` })))] : []),
+    ...(picks.length ? [itemListNode(site, hasHardwareGuide ? topic.title : `${topic.title}, ${month}`, picks.map((p) => ({ name: bySlug.get(p.key)!.name, href: `/distro/${p.key}/` })))] : []),
     faqNode(faq),
   ],
 };
@@ -55,8 +60,8 @@ const fmtTrend = (n: number | null) => (n == null || n === 0 ? null : n > 0 ? `u
 ---
 
 <Base
-  title={`${topic.title}${isNvidiaGuide ? "" : ` (${month})`} | LinuxStatistics`}
-  description={isNvidiaGuide ? topic.lead : `${topic.lead} ${top ? `Top picks: ${names.slice(0, 3).join(", ")}.` : ""} Ranked by our quiz engine, updated monthly.`.trim()}
+  title={`${topic.title}${hasHardwareGuide ? "" : ` (${month})`} | LinuxStatistics`}
+  description={hasHardwareGuide ? topic.lead : `${topic.lead} ${top ? `Top picks: ${names.slice(0, 3).join(", ")}.` : ""} Ranked by our quiz engine, updated monthly.`.trim()}
   jsonLd={jsonLd}
   noindex={!indexable}
   breadcrumbs={[{ name: "Best Linux for…", href: "/best/" }, { name: topic.label }]}
@@ -66,15 +71,30 @@ const fmtTrend = (n: number | null) => (n == null || n === 0 ? null : n > 0 ? `u
     <div class="with-side">
     <div class="with-side-main best-page">
       <h1>{topic.title}</h1>
-      <p class="lede">{isNvidiaGuide ? "Start with Bazzite for a gaming desktop or Pop!_OS for a hybrid-graphics laptop. Check your exact GPU first: older cards use different installers, and some need drivers that current releases don’t include." : answer}</p>
-      {isNvidiaGuide ? (
+      <p class="lede">{isNvidiaGuide ? "Start with Bazzite for a gaming desktop or Pop!_OS for a hybrid-graphics laptop. Check your exact GPU first: older cards use different installers, and some need drivers that current releases don’t include." : hasHardwareGuide ? topic.lead : answer}</p>
+      {isNvidiaGuide && (
         <>
           <p class="legal-meta">Hardware guidance checked <time datetime={NVIDIA_GUIDE_REVIEWED}>{new Date(`${NVIDIA_GUIDE_REVIEWED}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time>.</p>
           <NvidiaInstallGuide />
           <h2>Distro picks for NVIDIA</h2>
           <p>Our quiz ranks these by fit, then by interest. Check installer and driver support for your GPU before choosing one.</p>
         </>
-      ) : (
+      )}
+      {isAiGuide && (
+        <>
+          <LocalAiGuide />
+          <h2>Distro picks for an NVIDIA setup</h2>
+          <p>These quiz picks assume an NVIDIA GPU. Use the compatibility checks above to start with AMD graphics or a CPU.</p>
+        </>
+      )}
+      {isOldLaptopGuide && (
+        <>
+          <OldLaptopGuide />
+          <h2>Distro picks for older hardware</h2>
+          <p>These quiz picks assume about 4 GB of RAM. For less RAM or a 32-bit CPU, start with the options above.</p>
+        </>
+      )}
+      {!hasHardwareGuide && (
         <p class="legal-meta">Updated {month}. Ranked by fit for this use, then by interest. <a href="/about/#ranking">How we rank</a>.</p>
       )}
 
