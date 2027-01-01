@@ -27,6 +27,12 @@ export const familyEnum = pgEnum("family", [
 
 export const distroStatusEnum = pgEnum("distro_status", ["active", "discontinued"]);
 
+export const indexNowSnapshots = pgTable("indexnow_snapshots", {
+  origin: text("origin").primaryKey(),
+  version: integer("version").notNull(),
+  pages: jsonb("pages").$type<Record<string, string>>().notNull(),
+});
+
 export const distros = pgTable(
   "distros",
   {

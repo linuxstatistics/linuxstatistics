@@ -1,8 +1,9 @@
-import { copyFileSync, existsSync } from "node:fs";
+import { copyFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+import { writeIndexNowManifest } from "@linux-statistics/worker/indexnow-build";
 import { NOINDEX_PATHS } from "./src/config/noindex.js";
 import { lastmodFor, loadLastmodContext } from "./src/lib/sitemap-lastmod.ts";
 
@@ -33,13 +34,14 @@ export default defineConfig({
     }),
     // /sitemap.xml is where many crawlers look first: the same index, at that name too.
     {
-      name: "sitemap-xml-alias",
+      name: "sitemap-outputs",
       hooks: {
         "astro:build:done": async ({ dir, logger }) => {
           const index = new URL("sitemap-index.xml", dir);
-          if (!existsSync(index)) return logger.warn("no sitemap-index.xml to copy to sitemap.xml");
           copyFileSync(index, new URL("sitemap.xml", dir));
           logger.info("`sitemap.xml` copied from sitemap-index.xml");
+          const pages = writeIndexNowManifest(fileURLToPath(dir), site);
+          logger.info(`IndexNow manifest includes ${pages} indexable pages`);
         },
       },
     },

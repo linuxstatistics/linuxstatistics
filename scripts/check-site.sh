@@ -97,6 +97,18 @@ check robots.txt 'Disallow: /compare/?' "robots.txt disallows compare query URLs
 # Search-result lengths (Bing flags long titles and long or short descriptions). Limits in scripts/check-meta.py.
 if out=$(python3 "$(dirname "$0")/check-meta.py" "$DIST"); then echo "ok:   ${out##*$'\n'}"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
 if out=$(python3 "$(dirname "$0")/check-internal-links.py" "$DIST"); then echo "ok:   $out"; else echo "$out" | sed 's/^/FAIL: /'; fail=1; fi
+if python3 - "$DIST" <<'PY'
+import json, pathlib, re, sys, xml.etree.ElementTree as ET
+
+dist = pathlib.Path(sys.argv[1])
+manifest = json.loads((dist / "indexnow-manifest.json").read_text())
+urls = [node.text for sitemap in dist.glob("sitemap-[0-9]*.xml")
+        for node in ET.parse(sitemap).iterfind(".//{*}loc")]
+pages = manifest["pages"]
+assert manifest["version"] == 1 and urls and len(urls) == len(pages) and set(urls) == pages.keys()
+assert all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in pages.values())
+PY
+then echo "ok:   IndexNow manifest matches the sitemap"; else echo "FAIL: IndexNow manifest does not match the sitemap"; fail=1; fi
 # A bare `animation:` shorthand minifies to `animation:none` and silently kills
 # the named keyframes set elsewhere (seen on the brand mark, 2026-11-18).
 if grep -oE '^[^@]*\{[^}]*animation:none' "$DIST"/_astro/*.css 2>/dev/null | grep -v 'prefers-reduced-motion' >/dev/null; then

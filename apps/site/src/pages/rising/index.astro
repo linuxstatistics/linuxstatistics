@@ -44,7 +44,7 @@ const maxClimb = Math.max(1, ...rising.map((d) => d.rank1mDelta ?? 0));
       Distros in the popularity top 100 (last 12 months) that rank higher over the last month, biggest climb first.
     </p>
     {rising.length === 0 ? (
-      <p>No distro in the top 100 climbed this month.</p>
+      <p data-indexnow-ignore>No distro in the top 100 climbed this month.</p>
     ) : (
       <div class="table-scroll">
         <table class="leaderboard rising-table">

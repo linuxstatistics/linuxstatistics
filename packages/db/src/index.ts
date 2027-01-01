@@ -15,3 +15,4 @@ export * from "./first-party.js";
 export * from "./changelog.js";
 export * from "./facts.js";
 export * from "./admin.js";
+export * from "./indexnow.js";

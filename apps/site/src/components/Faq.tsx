@@ -7,7 +7,7 @@ export function Faq({ items, open = true }: { items: QA[]; open?: boolean }) {
     <section className="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
       {items.map((x) => (
-        <details key={x.q} open={open}>
+        <details key={x.q} open={open} data-indexnow-ignore={x.indexNowIgnore || undefined}>
           <summary>{x.q}</summary>
           <p>{x.a}</p>
         </details>

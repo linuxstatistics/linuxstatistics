@@ -122,7 +122,7 @@ const description = `${a.name} vs ${b.name}: who each suits, pros and cons, popu
     <div class="with-side">
     <div class="with-side-main">
     <h1>{a.name} vs {b.name}</h1>
-    {lead && <p class="lede">{lead}</p>}
+    {lead && <p class="lede" data-indexnow-ignore>{lead}</p>}
     <PairVerdict v={verdict ?? { a: { name: a.name, reasons: [], empty: "unknown" }, b: { name: b.name, reasons: [], empty: "unknown" } }} links={{ a: steps(a), b: steps(b) }} />
     {thin.length > 0 && (
       <p class="no-data-note" role="note">
@@ -195,7 +195,7 @@ const description = `${a.name} vs ${b.name}: who each suits, pros and cons, popu
       {(a.releases.length > 0 || b.releases.length > 0) && <Fragment>{" "}Release dates and support from <a href="https://endoflife.date/" target="_blank" aria-describedby="new-tab-description" title="Opens in a new tab" rel="noopener noreferrer">endoflife.date</a> (CC BY-SA 4.0).</Fragment>}
     </p>
     {related.length > 0 && (
-      <section>
+      <section data-indexnow-ignore>
         <h2>Related comparisons</h2>
         <ul class="pair-list">
           {related.map((l) => <li><a href={l.href}>{l.label}</a></li>)}

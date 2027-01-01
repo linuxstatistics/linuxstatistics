@@ -9,6 +9,7 @@ type Facts = Pick<DistroListItem, "slug" | "name" | "rank" | "hitsPerDay" | "fir
 export interface QA {
   q: string;
   a: string;
+  indexNowIgnore?: boolean;
 }
 
 /**
@@ -25,6 +26,7 @@ export function pairFaq(a: Facts, b: Facts): QA[] {
     out.push({
       q: `Is ${a.name} or ${b.name} more popular?`,
       a: `${hi.name} draws more interest over the last 12 months (#${hi.rank} vs #${lo.rank} in our popularity ranking). That measures interest, not installs.`,
+      indexNowIgnore: true,
     });
   }
 

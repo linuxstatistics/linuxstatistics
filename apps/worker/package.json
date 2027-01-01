@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./monthly": "./src/monthly/index.ts"
+    "./monthly": "./src/monthly/index.ts",
+    "./indexnow-build": "./src/indexnow-build.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -14,6 +15,7 @@
     "card": "tsx src/cards/run.ts",
     "press-kit": "tsx src/press/build.ts",
     "indexnow": "tsx src/indexnow.ts",
+    "indexnow:sync": "tsx src/indexnow-sync-run.ts",
     "gaps": "tsx src/gaps-run.ts",
     "checks": "tsx src/checks-run.ts",
     "email-list": "tsx src/email-list-run.ts"

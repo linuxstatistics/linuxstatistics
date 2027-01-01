@@ -1,23 +1,23 @@
-# Notify IndexNow engines about specific URLs after their changes are live.
-# The sitemap remains available for normal discovery.
+# Notify IndexNow engines about changes on the canonical production site.
 name: indexnow
 
 on:
-  workflow_dispatch:
-    inputs:
-      urls:
-        description: "Absolute URLs that were added, updated, or removed (space-separated)"
-        type: string
-        required: true
+  schedule:
+    - cron: "40 10 * * *"
 
 permissions:
   contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
 
 jobs:
   submit:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,9 +30,9 @@ jobs:
       - name: Install
         run: npx --yes pnpm@12.14.0 install --frozen-lockfile
 
-      # The key is public by design (served at /<key>.txt), so no secret is needed.
       - name: Submit changed URLs
         env:
+          NODE_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SITE_URL: https://linuxstatistics.com
-          CHANGED_URLS: ${{ inputs.urls }}
-        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker indexnow "$CHANGED_URLS"
+        run: npx --yes pnpm@12.14.0 --filter @linux-statistics/worker indexnow:sync

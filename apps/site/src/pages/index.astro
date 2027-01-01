@@ -75,9 +75,9 @@ const jsonLd = {
     )}
     <p class="mast-note mast-answer">
       {top5.length >= 3 && (
-        <>The Linux distros drawing the most interest{monthLabel ? ` in ${monthLabel}` : ""} are {top5.map((d, i) => (
+        <span data-indexnow-ignore>The Linux distros drawing the most interest{monthLabel ? ` in ${monthLabel}` : ""} are {top5.map((d, i) => (
           <>{i === 0 ? "" : i === top5.length - 1 ? " and " : ", "}<a href={`/distro/${d.slug}/`}>{d.name}</a></>
-        ))}.{" "}</>
+        ))}.{" "}</span>
       )}
       We rank by interest, not installs: Wikipedia views, GitHub stars and more, combined in an <a href="/about/#ranking">open index</a>.
     </p>

@@ -36,6 +36,7 @@ export async function submitIndexNow(site: string, urls: string[], opts: { fetch
     const batch = urls.slice(i, i + MAX_URLS);
     const res = await doFetch(ENDPOINT, {
       method: "POST",
+      signal: AbortSignal.timeout(30_000),
       headers: { "Content-Type": "application/json; charset=utf-8", "User-Agent": USER_AGENT },
       body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: new URL(`/${INDEXNOW_KEY}.txt`, site).href, urlList: batch }),
     });
